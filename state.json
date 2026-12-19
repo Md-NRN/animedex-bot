@@ -1,1 +1,37 @@
-{}
+{
+  "21": {
+    "post_id": "5228482389506761853",
+    "title": "ONE PIECE",
+    "kind": "airing",
+    "sig": "RELEASING|1181|1798985760|1999|10|20",
+    "created": "2026-12-19T14:38:56+00:00"
+  },
+  "195604": {
+    "post_id": "1345200394268587830",
+    "title": "Black Clover Season 2",
+    "kind": "airing",
+    "sig": "RELEASING|None|None|2026|10|3",
+    "created": "2026-12-19T14:39:05+00:00"
+  },
+  "235": {
+    "post_id": "2628793073569921960",
+    "title": "Detective Conan",
+    "kind": "airing",
+    "sig": "RELEASING|1225|1798275600|1996|1|8",
+    "created": "2026-12-19T14:39:20+00:00"
+  },
+  "205909": {
+    "post_id": "1322843006018225881",
+    "title": "Firefly Wedding",
+    "kind": "airing",
+    "sig": "RELEASING|12|1798209000|2026|10|9",
+    "created": "2026-12-19T14:39:29+00:00"
+  },
+  "191656": {
+    "post_id": "2944192538603505862",
+    "title": "Even the Student Council Has Its Holes!",
+    "kind": "airing",
+    "sig": "RELEASING|11|1797694200|2026|10|4",
+    "created": "2026-12-19T14:39:38+00:00"
+  }
+}
