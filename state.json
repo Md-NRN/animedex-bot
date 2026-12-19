@@ -138,5 +138,40 @@
     "kind": "airing",
     "sig": "RELEASING|12|1797856200|2026|10|5",
     "created": "2026-12-19T16:02:50+00:00"
+  },
+  "213702": {
+    "post_id": "6530327497497167590",
+    "title": "Witch Hat Atelier Season 2",
+    "kind": "announced",
+    "sig": "NOT_YET_RELEASED|None|None|None|None|None",
+    "created": "2026-12-19T20:56:17+00:00"
+  },
+  "172192": {
+    "post_id": "8038767285562838833",
+    "title": "A Returner's Magic Should be Special Season 2",
+    "kind": "airing",
+    "sig": "RELEASING|12|1798040700|2026|10|8",
+    "created": "2026-12-19T20:56:25+00:00"
+  },
+  "195200": {
+    "post_id": "3828833979623033723",
+    "title": "Demon Slayer: Kimetsu no Yaiba Infinity Castle Part 2",
+    "kind": "announced",
+    "sig": "NOT_YET_RELEASED|None|None|None|None|None",
+    "created": "2026-12-19T20:56:34+00:00"
+  },
+  "206949": {
+    "post_id": "3983235231703104541",
+    "title": "Nia Liston: The Merciless Maiden",
+    "kind": "airing",
+    "sig": "RELEASING|12|1797942300|2026|10|6",
+    "created": "2026-12-19T20:56:43+00:00"
+  },
+  "211496": {
+    "post_id": "4665394840914743586",
+    "title": "Kagurabachi",
+    "kind": "upcoming",
+    "sig": "NOT_YET_RELEASED|1|1806759000|2027|4|3",
+    "created": "2026-12-19T20:56:52+00:00"
   }
 }
