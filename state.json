@@ -10,7 +10,7 @@
     "post_id": "1345200394268587830",
     "title": "Black Clover Season 2",
     "kind": "airing",
-    "sig": "RELEASING|None|None|2026|10|3",
+    "sig": "RELEASING|13|1798293600|2026|10|3",
     "created": "2026-12-19T14:39:05+00:00"
   },
   "235": {
@@ -103,5 +103,40 @@
     "kind": "airing",
     "sig": "RELEASING|13|1798124160|2026|10|2",
     "created": "2026-12-19T15:30:28+00:00"
+  },
+  "189323": {
+    "post_id": "7707123513762857036",
+    "title": "Shangri-La Frontier Season 3",
+    "kind": "upcoming",
+    "sig": "NOT_YET_RELEASED|1|1800172800|2027|1|10",
+    "created": "2026-12-19T16:02:07+00:00"
+  },
+  "186712": {
+    "post_id": "4329214791767127072",
+    "title": "Bocchi the Rock! 2nd Season",
+    "kind": "announced",
+    "sig": "NOT_YET_RELEASED|None|None|None|None|None",
+    "created": "2026-12-19T16:02:16+00:00"
+  },
+  "186822": {
+    "post_id": "6539701342532724740",
+    "title": "The Guy She Was Interested In Wasn't a Guy At All",
+    "kind": "upcoming",
+    "sig": "NOT_YET_RELEASED|1|1799419500|2027|1|8",
+    "created": "2026-12-19T16:02:26+00:00"
+  },
+  "178083": {
+    "post_id": "7568716278696964365",
+    "title": "Tokyo Revengers: War of the Three Titans Arc",
+    "kind": "airing",
+    "sig": "RELEASING|13|1798215780|2026|10|3",
+    "created": "2026-12-19T16:02:40+00:00"
+  },
+  "207191": {
+    "post_id": "6024923839059773503",
+    "title": "Hello, I am a Witch and my Crush Wants me to Make a Love Potion!",
+    "kind": "airing",
+    "sig": "RELEASING|12|1797856200|2026|10|5",
+    "created": "2026-12-19T16:02:50+00:00"
   }
 }
