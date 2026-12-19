@@ -33,5 +33,40 @@
     "kind": "airing",
     "sig": "RELEASING|11|1797694200|2026|10|4",
     "created": "2026-12-19T14:39:38+00:00"
+  },
+  "198966": {
+    "post_id": "7334722365615473217",
+    "title": "Dandadan 3rd Season",
+    "kind": "announced",
+    "sig": "NOT_YET_RELEASED|None|None|2027|None|None",
+    "created": "2026-12-19T14:57:10+00:00"
+  },
+  "189123": {
+    "post_id": "20971344717043471",
+    "title": "Blue Box Season 2",
+    "kind": "airing",
+    "sig": "RELEASING|11|1797751800|2026|10|4",
+    "created": "2026-12-19T14:57:20+00:00"
+  },
+  "171952": {
+    "post_id": "1195355961878302064",
+    "title": "The Eminence in Shadow: Lost Echoes",
+    "kind": "upcoming",
+    "sig": "NOT_YET_RELEASED|None|None|2027|5|None",
+    "created": "2026-12-19T14:57:30+00:00"
+  },
+  "209939": {
+    "post_id": "563671448042174797",
+    "title": "Sousou no Frieren 3rd Season",
+    "kind": "upcoming",
+    "sig": "NOT_YET_RELEASED|None|None|2027|10|None",
+    "created": "2026-12-19T14:57:46+00:00"
+  },
+  "178031": {
+    "post_id": "6430015055965185424",
+    "title": "Delicious in Dungeon Season 2",
+    "kind": "upcoming",
+    "sig": "NOT_YET_RELEASED|None|None|2027|10|None",
+    "created": "2026-12-19T14:58:03+00:00"
   }
 }
