@@ -585,10 +585,14 @@ class Blog:
         return r.json()["id"]
 
     def create_draft(self, title, content, labels):
-        r = self.s.post(f"{BLOGGER}/blogs/{self.id}/posts", params={"isDraft": "true"},
-                        json={"kind": "blogger#post", "title": title, "content": content, "labels": labels},
-                        timeout=60)
-        r.raise_for_status()
+        r = self.s.post(
+            f"{BLOGGER}/blogs/{self.id}/posts",
+            params={"isDraft": "true"},
+            json={"kind": "blogger#post", "title": title, "content": content, "labels": labels},
+            timeout=60,
+        )
+        if not r.ok:
+            raise RuntimeError(f"{r.status_code} {r.reason}: {r.text[:500]}")
         return r.json()
 
     def get(self, post_id):
