@@ -66,6 +66,7 @@ query ($ids: [Int]) {
 MEDIA_FIELDS = """
   id idMal siteUrl popularity format status episodes duration season seasonYear source genres synonyms
   bannerImage
+  description(asHtml: false)
   trailer { id site }
   title { romaji english native }
   startDate { year month day }
@@ -354,6 +355,10 @@ def ph(text):
             + esc(text) + "</div>")
 
 
+def ai_paras(ai, key):
+    return "".join(f"<p>{esc(p)}</p>" for p in ((ai or {}).get(key) or []))
+
+
 def li(label, value):
     return f"<li><b>{label}:</b> {esc(value)}</li>" if value else ""
 
@@ -403,7 +408,7 @@ def search_desc(t):
     return d if len(d) <= 150 else d[:150].rsplit(" ", 1)[0]
 
 
-def build_post(m, kind, thumb):
+def build_post(m, kind, thumb, ai=None):
     t = main_title(m)
     tt = m["title"]
     is_movie = m.get("format") == "MOVIE"
@@ -420,9 +425,11 @@ def build_post(m, kind, thumb):
     edges = (m.get("characters") or {}).get("edges") or []
     main_char = next((e["node"]["name"]["full"] for e in edges if e["role"] == "MAIN"), None)
 
+    # 0. thumbnail
     hero = (f'<div class="separator" style="clear:both;text-align:center;"><img alt="{esc(t)} anime thumbnail" '
             f'src="{thumb}" width="1200" height="630" style="max-width:100%;height:auto"/></div>')
 
+    # 1. overview
     ov = ["<ul>",
           li("Japanese Title", tt.get("native")), li("English Title", tt.get("english")),
           li("Romaji Title", tt.get("romaji")),
@@ -447,6 +454,7 @@ def build_post(m, kind, thumb):
     ov.append(f"<li><b>Broadcast Status:</b> {status_span(m)}</li></ul>")
     overview = "<h2>🃏 Anime Overview</h2>" + "".join(ov)
 
+    # 2. introduction (data sentence + your writing)
     fw = "anime movie" if is_movie else "anime series"
     phrase = {"airing": f"a currently airing {fw}",
               "upcoming": f"an upcoming {fw}", "announced": f"an announced {fw}"}[kind]
@@ -457,15 +465,17 @@ def build_post(m, kind, thumb):
         s += f", scheduled for {esc(premiere)}"
     elif kind == "announced":
         s += ", with the release date not yet confirmed"
-    intro = ("<h2>🌟 Introduction</h2><p>" + s + ".</p>"
-             + ph("3-5 paragraphs: source/franchise, central attraction, studio, link to previous "
-                  "seasons, why fans should care. Include the English title in the opening paragraph. No major spoilers."))
+    intro = "<h2>🌟 Introduction</h2>" + (ai_paras(ai, "introduction") or (
+        "<p>" + s + ".</p>"
+        + ph("3-5 paragraphs: source/franchise, central attraction, studio, link to previous "
+             "seasons, why fans should care. Include the English title in the opening paragraph. No major spoilers.")))
 
-    story = ("<h2>📖 Story Overview</h2>"
-             + ph("4-7 paragraphs: world, protagonist, background, central conflict, supporting "
-                  "characters, unique elements, themes. Spoiler-conscious. For upcoming anime use only "
-                  "officially confirmed story information."))
+    story = "<h2>📖 Story Overview</h2>" + (ai_paras(ai, "story") or ph(
+        "4-7 paragraphs: world, protagonist, background, central conflict, supporting "
+        "characters, unique elements, themes. Spoiler-conscious. For upcoming anime use only "
+        "officially confirmed story information."))
 
+    # 4. characters
     if edges:
         parts = []
         for i, e in enumerate(edges[:6], 1):
@@ -473,11 +483,13 @@ def build_post(m, kind, thumb):
             va = ", ".join(v["name"]["full"] for v in e.get("voiceActors") or [])
             role = {"MAIN": "Main Character", "SUPPORTING": "Supporting Character"}.get(e["role"], "Character")
             parts.append(f"<h3>{i}. {esc(name)}</h3><ul>{li('Role', role)}{li('Voice Actor (Japanese)', va)}</ul>"
-                         + ph("Personality, abilities, background, relationships and development of this character."))
+                         + (f"<p>{esc(ai['characters'][name])}</p>" if name in ((ai or {}).get("characters") or {})
+                            else ph("Personality, abilities, background, relationships and development of this character.")))
         chars = "<h2>⚔️ Main Characters</h2>" + "".join(parts)
     else:
         chars = "<h2>⚔️ Main Characters</h2>" + ph("Character details are not available yet. Add only confirmed characters.")
 
+    # 5. cast
     rows = "".join(
         f"<tr><td>{esc(e['node']['name']['full'])}</td><td>{esc(', '.join(v['name']['full'] for v in e['voiceActors']))}</td></tr>"
         for e in edges if e.get("voiceActors"))
@@ -487,11 +499,12 @@ def build_post(m, kind, thumb):
                  "<tr><th>Character</th><th>Japanese Voice Actor</th></tr>" + rows + "</table>")
     cast += ph("1-2 paragraphs on notable cast members. Add the English dub cast only if officially confirmed.")
 
-    anim = "<h2>🎨 Animation &amp; Visual Quality</h2>" + ph(
-        "3-5 paragraphs: studio quality, character designs, backgrounds, action, CGI, color, strengths and limits.")
+    anim = "<h2>🎨 Animation &amp; Visual Quality</h2>" + (ai_paras(ai, "animation") or ph(
+        "3-5 paragraphs: studio quality, character designs, backgrounds, action, CGI, color, strengths and limits."))
     music = "<h2>🎵 Opening &amp; Ending Theme Songs</h2>" + ph(
         "Opening: song / artist / composer. Ending: song / artist / composer. If not announced, say so clearly.")
 
+    # 8. gallery suggestions
     g = [(f"{t} anime poster", f"{slug}-anime-poster.jpg"),
          (f"{main_char} character visual from {t}" if main_char else f"Main character visual from {t}", f"{slug}-main-character.jpg"),
          (f"Main characters from {t} anime", f"{slug}-characters.jpg"),
@@ -514,7 +527,8 @@ def build_post(m, kind, thumb):
                  "<p>No official streaming platform has been confirmed yet.</p>"
                  + ph("Add confirmed platforms, regional availability and official links when announced."))
 
-    rel = ["<h2>📅 Release Date &amp; Episode Information</h2><ul>"]
+    # 11. release info (auto-managed block lives here)
+    rel = [f"<h2>📅 Release Date &amp; Episode Information</h2><ul>"]
     rel.append(li("Release Date" if is_movie else "Premiere Date", premiere or "Not confirmed"))
     if not is_movie:
         rel.append(li("Total Episodes", m.get("episodes") or "Not announced"))
@@ -523,14 +537,17 @@ def build_post(m, kind, thumb):
     rel.append(f"<li><b>Current Status:</b> {status_span(m)}</li></ul>")
     release = "".join(rel) + "<h3>Episode Release Schedule</h3>" + schedule_html(m)
 
-    worth = "<h2>🔥 What Makes This Anime Worth Watching?</h2>" + ph(
-        "4-6 highlights, each with its own heading. Match them to the real genre.")
+    ww = (ai or {}).get("worth_watching") or []
+    worth = "<h2>🔥 What Makes This Anime Worth Watching?</h2>" + (
+        "".join(f"<h3>{i}. {esc(w['heading'])}</h3><p>{esc(w['text'])}</p>" for i, w in enumerate(ww, 1))
+        or ph("4-6 highlights, each with its own heading. Match them to the real genre."))
     ach = "<h2>🏆 Achievements &amp; Popularity</h2>" + ph(
         "Only verified awards, sales, rankings and announcements. Never invent numbers.")
     fan = "<h2>💬 Fan Reaction &amp; AnimeDex World Review</h2>" + ph(
         "A. Fan Reaction (real community sources only, no made-up comments). B. Your review: story, characters, "
         "animation, soundtrack, pacing, entertainment value, then 'Our Verdict'.")
 
+    # 15. FAQ (data-based answers, then your own)
     faq = [(f"Which studio animated {t}?",
             f"{t} is animated by {studio}." if studio else "The animation studio has not been officially confirmed yet.")]
     if src:
@@ -548,7 +565,7 @@ def build_post(m, kind, thumb):
     faq_html += ph("Add 2-5 more questions: Is it worth watching? Is there an English dub? Will there be another season? Watch order?")
 
     final = ("<h2>🎯 Final Thoughts</h2>"
-             + ph("2-3 paragraphs: overall appeal, strengths, target audience, worth watching or not.")
+             + (ai_paras(ai, "final_thoughts") or ph("2-3 paragraphs: overall appeal, strengths, target audience, worth watching or not."))
              + f"<p><b><i>{esc(BRAND_LINE)}</i></b></p>")
 
     seo = ('<div style="border:2px solid #3b6fd4;background:#eef3ff;padding:14px;margin:16px 0">'
@@ -565,7 +582,14 @@ def build_post(m, kind, thumb):
 
     sections = [overview, intro, story, chars, cast, anim, music, gallery, dub, watch, release,
                 worth, ach, fan, faq_html, final, seo]
-    content = hero + "<hr/>".join(sections)
+    banner = ""
+    if ai:
+        banner = ('<div style="border:2px solid #d9534f;background:#fdecea;padding:12px;margin:12px 0;color:#7a1f1a">'
+                  "<b>🤖 AI-DRAFTED TEXT:</b> Introduction, Story, Character paragraphs, Animation, Worth Watching and "
+                  "Final Thoughts were written by AI from AniList data. Check every fact against official sources, fix "
+                  "anything wrong, then delete this box. Fan Reaction, Review, Songs, Gallery, Dub/Sub and Achievements "
+                  "are left for you on purpose.</div>")
+    content = hero + banner + "<hr/>".join(sections)
     return seo_title, content, labels
 
 
@@ -649,6 +673,7 @@ def update_tracked(blog, state):
             if n == 0:
                 print("  auto-update markers missing in post, content skipped")
                 new = old
+            # anime started airing: move it from the Upcoming label to Ongoing
             labels = post.get("labels") or []
             new_labels = labels
             if m["status"] == "RELEASING" and "Upcoming" in labels:
@@ -685,10 +710,16 @@ def create_new(blog, state):
                 path = make_thumb(m, kind, title)
                 git_push(path, f"thumbnail: {title}")
                 url = thumb_url(path)
-            except Exception as e:
+            except Exception as e:  # thumbnail problems must not block the post
                 print("  thumbnail failed, using AniList cover:", e)
                 url = m["coverImage"]["extraLarge"]
-            seo_title, content, labels = build_post(m, kind, url)
+            ai = None
+            try:
+                import writer
+                ai = writer.write_sections(m, kind, sys.modules[__name__])
+            except Exception as e:
+                print("  writer skipped:", e)
+            seo_title, content, labels = build_post(m, kind, url, ai)
             if DRY_RUN:
                 PREVIEW_DIR.mkdir(exist_ok=True)
                 (PREVIEW_DIR / f"{m['id']}.html").write_text(
