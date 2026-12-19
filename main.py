@@ -104,6 +104,16 @@ def esc(s):
     return html.escape(str(s))
 
 
+def clean_text(s, max_len=200):
+    if not s:
+        return ""
+    s = re.sub(r"[\x00-\x1f\x7f]+", " ", str(s))
+    s = re.sub(r"\s+", " ", s).strip()
+    if len(s) > max_len:
+        s = s[:max_len].rsplit(" ", 1)[0].strip() or s[:max_len].strip()
+    return s
+
+
 def fmt_date(d):
     if not d or not d.get("year"):
         return None
@@ -117,7 +127,7 @@ def fmt_date(d):
 
 def main_title(m):
     t = m["title"]
-    return t.get("english") or t.get("romaji") or t.get("native") or f"Anime {m['id']}"
+    return clean_text(t.get("english") or t.get("romaji") or t.get("native") or f"Anime {m['id']}", 150)
 
 
 def kind_of(m):
@@ -129,7 +139,7 @@ def kind_of(m):
 
 def studio_of(m):
     nodes = (m.get("studios") or {}).get("nodes") or []
-    return nodes[0]["name"] if nodes else None
+    return clean_text(nodes[0]["name"], 80) if nodes else None
 
 
 def slugify(s):
@@ -294,8 +304,14 @@ def git_push(path, msg):
     if not os.getenv("GITHUB_ACTIONS") or DRY_RUN:
         return
     subprocess.run(["git", "add", str(path)], check=True)
-    subprocess.run(["git", "commit", "-m", msg], check=True)
-    subprocess.run(["git", "push"], check=True)
+    staged = subprocess.run(["git", "diff", "--cached", "--quiet"])
+    if staged.returncode == 0:
+        return
+    subprocess.run(["git", "commit", "-m", clean_text(msg, 120)], check=True)
+    pushed = subprocess.run(["git", "push"])
+    if pushed.returncode != 0:
+        subprocess.run(["git", "pull", "--rebase", "--autostash"], check=True)
+        subprocess.run(["git", "push"], check=True)
     time.sleep(5)  # let raw.githubusercontent.com pick the file up
 
 
@@ -373,15 +389,13 @@ def build_labels(m, kind, title):
             break
     labels, seen, total = [], set(), 0
     for c in cand:
-        if not c:
-            continue
-        c = c.replace(",", " ").strip()
-        if c.lower() in seen or total + len(c) + 1 > 200 or len(labels) >= 20:
+        c = clean_text(str(c).replace(",", " "), 80) if c else ""
+        if not c or c.lower() in seen or total + len(c) + 1 > 180 or len(labels) >= 15:
             continue
         seen.add(c.lower())
         labels.append(c)
         total += len(c) + 1
-    return labels
+    return labels or ["Anime", KIND_LABEL[kind]]
 
 
 def search_desc(t):
@@ -398,7 +412,7 @@ def build_post(m, kind, thumb):
     premiere = fmt_date(m.get("startDate"))
     slug = slugify(t) or slugify(tt.get("romaji") or "") or f"anime-{m['id']}"
     slug = slug[:60].rstrip("-")
-    seo_title = TITLE_PATTERNS[kind][m["id"] % 3].format(t=t)
+    seo_title = clean_text(TITLE_PATTERNS[kind][m["id"] % 3].format(t=t), 150)
     labels = build_labels(m, kind, t)
     streams = streaming_links(m)
     src = (m.get("source") or "").replace("_", " ").title()
@@ -406,11 +420,9 @@ def build_post(m, kind, thumb):
     edges = (m.get("characters") or {}).get("edges") or []
     main_char = next((e["node"]["name"]["full"] for e in edges if e["role"] == "MAIN"), None)
 
-    # 0. thumbnail
     hero = (f'<div class="separator" style="clear:both;text-align:center;"><img alt="{esc(t)} anime thumbnail" '
             f'src="{thumb}" width="1200" height="630" style="max-width:100%;height:auto"/></div>')
 
-    # 1. overview
     ov = ["<ul>",
           li("Japanese Title", tt.get("native")), li("English Title", tt.get("english")),
           li("Romaji Title", tt.get("romaji")),
@@ -435,7 +447,6 @@ def build_post(m, kind, thumb):
     ov.append(f"<li><b>Broadcast Status:</b> {status_span(m)}</li></ul>")
     overview = "<h2>🃏 Anime Overview</h2>" + "".join(ov)
 
-    # 2. introduction (data sentence + your writing)
     fw = "anime movie" if is_movie else "anime series"
     phrase = {"airing": f"a currently airing {fw}",
               "upcoming": f"an upcoming {fw}", "announced": f"an announced {fw}"}[kind]
@@ -455,7 +466,6 @@ def build_post(m, kind, thumb):
                   "characters, unique elements, themes. Spoiler-conscious. For upcoming anime use only "
                   "officially confirmed story information."))
 
-    # 4. characters
     if edges:
         parts = []
         for i, e in enumerate(edges[:6], 1):
@@ -468,7 +478,6 @@ def build_post(m, kind, thumb):
     else:
         chars = "<h2>⚔️ Main Characters</h2>" + ph("Character details are not available yet. Add only confirmed characters.")
 
-    # 5. cast
     rows = "".join(
         f"<tr><td>{esc(e['node']['name']['full'])}</td><td>{esc(', '.join(v['name']['full'] for v in e['voiceActors']))}</td></tr>"
         for e in edges if e.get("voiceActors"))
@@ -483,7 +492,6 @@ def build_post(m, kind, thumb):
     music = "<h2>🎵 Opening &amp; Ending Theme Songs</h2>" + ph(
         "Opening: song / artist / composer. Ending: song / artist / composer. If not announced, say so clearly.")
 
-    # 8. gallery suggestions
     g = [(f"{t} anime poster", f"{slug}-anime-poster.jpg"),
          (f"{main_char} character visual from {t}" if main_char else f"Main character visual from {t}", f"{slug}-main-character.jpg"),
          (f"Main characters from {t} anime", f"{slug}-characters.jpg"),
@@ -506,8 +514,7 @@ def build_post(m, kind, thumb):
                  "<p>No official streaming platform has been confirmed yet.</p>"
                  + ph("Add confirmed platforms, regional availability and official links when announced."))
 
-    # 11. release info (auto-managed block lives here)
-    rel = [f"<h2>📅 Release Date &amp; Episode Information</h2><ul>"]
+    rel = ["<h2>📅 Release Date &amp; Episode Information</h2><ul>"]
     rel.append(li("Release Date" if is_movie else "Premiere Date", premiere or "Not confirmed"))
     if not is_movie:
         rel.append(li("Total Episodes", m.get("episodes") or "Not announced"))
@@ -524,7 +531,6 @@ def build_post(m, kind, thumb):
         "A. Fan Reaction (real community sources only, no made-up comments). B. Your review: story, characters, "
         "animation, soundtrack, pacing, entertainment value, then 'Our Verdict'.")
 
-    # 15. FAQ (data-based answers, then your own)
     faq = [(f"Which studio animated {t}?",
             f"{t} is animated by {studio}." if studio else "The animation studio has not been officially confirmed yet.")]
     if src:
@@ -612,11 +618,11 @@ class Blog:
 # State + main flow
 # --------------------------------------------------------------------------
 def load_state():
-    return json.loads(STATE_FILE.read_text()) if STATE_FILE.exists() else {}
+    return json.loads(STATE_FILE.read_text(encoding="utf-8")) if STATE_FILE.exists() else {}
 
 
 def save_state(state):
-    STATE_FILE.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n")
+    STATE_FILE.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def update_tracked(blog, state):
@@ -643,7 +649,6 @@ def update_tracked(blog, state):
             if n == 0:
                 print("  auto-update markers missing in post, content skipped")
                 new = old
-            # anime started airing: move it from the Upcoming label to Ongoing
             labels = post.get("labels") or []
             new_labels = labels
             if m["status"] == "RELEASING" and "Upcoming" in labels:
@@ -680,7 +685,7 @@ def create_new(blog, state):
                 path = make_thumb(m, kind, title)
                 git_push(path, f"thumbnail: {title}")
                 url = thumb_url(path)
-            except Exception as e:  # thumbnail problems must not block the post
+            except Exception as e:
                 print("  thumbnail failed, using AniList cover:", e)
                 url = m["coverImage"]["extraLarge"]
             seo_title, content, labels = build_post(m, kind, url)
@@ -690,7 +695,14 @@ def create_new(blog, state):
                     f"<h1>{esc(seo_title)}</h1>" + content, encoding="utf-8")
                 print(f"preview written: {title}")
             else:
-                post = blog.create_draft(seo_title, content, labels)
+                try:
+                    post = blog.create_draft(seo_title, content, labels)
+                except RuntimeError as e:
+                    if "400 " not in str(e):
+                        raise
+                    fallback_labels = ["Anime", KIND_LABEL[kind]]
+                    print(f"  draft 400 retry with minimal labels for {c['id']}: {e}")
+                    post = blog.create_draft(seo_title, content, fallback_labels)
                 state[str(m["id"])] = {"post_id": post["id"], "title": title, "kind": kind,
                                        "sig": signature(m),
                                        "created": datetime.now(timezone.utc).isoformat(timespec="seconds")}
@@ -701,21 +713,24 @@ def create_new(blog, state):
         except Exception as e:
             failed += 1
             print(f"FAILED {c['id']}: {e}", file=sys.stderr)
-    return failed
+    return made, failed
 
 
 def main():
     state = load_state()
     blog = None if DRY_RUN else Blog()
     update_tracked(blog, state)
-    failed = create_new(blog, state)
+    made, failed = create_new(blog, state)
+    panel_failed = False
     try:
         import panel
         panel.sync(sys.modules[__name__], blog, state)
-    except Exception as e:  # panel problems must never break the blog bot
-        failed += 1
+    except Exception as e:
+        panel_failed = True
         print(f"PANEL SYNC FAILED: {e}", file=sys.stderr)
-    sys.exit(1 if failed else 0)
+    if panel_failed or (made == 0 and failed > 0):
+        sys.exit(1)
+    sys.exit(0)
 
 
 if __name__ == "__main__":
