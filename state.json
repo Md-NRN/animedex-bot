@@ -31,7 +31,7 @@
     "post_id": "2944192538603505862",
     "title": "Even the Student Council Has Its Holes!",
     "kind": "airing",
-    "sig": "RELEASING|11|1797694200|2026|10|4",
+    "sig": "RELEASING|12|1798299000|2026|10|4",
     "created": "2026-12-19T14:39:38+00:00"
   },
   "198966": {
@@ -68,5 +68,40 @@
     "kind": "upcoming",
     "sig": "NOT_YET_RELEASED|None|None|2027|10|None",
     "created": "2026-12-19T14:58:03+00:00"
+  },
+  "180136": {
+    "post_id": "3444549751761403505",
+    "title": "The Exiled Heavy Knight Knows How to Game the System",
+    "kind": "airing",
+    "sig": "RELEASING|26|1798125960|2026|7|3",
+    "created": "2026-12-19T15:30:11+00:00"
+  },
+  "207329": {
+    "post_id": "7095018529488980353",
+    "title": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
+    "kind": "airing",
+    "sig": "RELEASING|12|1797951600|2026|10|7",
+    "created": "2026-12-19T15:30:14+00:00"
+  },
+  "181641": {
+    "post_id": "4737106446733796724",
+    "title": "Tokidoki Bosotto Rossiya-go de Dereru Tonari no Alya-san Season 2",
+    "kind": "announced",
+    "sig": "NOT_YET_RELEASED|None|None|2027|None|None",
+    "created": "2026-12-19T15:30:16+00:00"
+  },
+  "177704": {
+    "post_id": "1967005524626597771",
+    "title": "MASHLE: MAGIC AND MUSCLES The Tri-Magicathlon Divine Visionary Final Exam Arc",
+    "kind": "upcoming",
+    "sig": "NOT_YET_RELEASED|1|1799506800|2027|1|10",
+    "created": "2026-12-19T15:30:19+00:00"
+  },
+  "213805": {
+    "post_id": "5575901698993533088",
+    "title": "The Ramparts of Ice Season 2",
+    "kind": "airing",
+    "sig": "RELEASING|13|1798124160|2026|10|2",
+    "created": "2026-12-19T15:30:28+00:00"
   }
 }
