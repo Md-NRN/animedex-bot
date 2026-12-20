@@ -70,7 +70,8 @@ STRICT RULES
 - Never invent staff, cast, dates, episode counts, songs, awards, sales, rankings, streaming platforms, plot events or character traits that are not in FACTS. If something is unknown, say it has not been announced or confirmed.
 - reference_synopsis is background only. Rewrite everything in your own words. Do not copy phrases. No major spoilers: describe the premise and setup, not twists or endings.
 - Do not claim you watched it and do not give review scores. No fake fan quotes.
-- Do NOT use wording that becomes wrong when the airing status changes (avoid "currently airing", "upcoming", "not yet released", "will premiere"). State dates as plain facts, e.g. "The premiere date is listed as ...".
+- Do NOT use wording that becomes wrong when the airing status changes (avoid "currently airing", "upcoming", "not yet released", "will premiere").
+- Do NOT write specific dates, years, episode counts or schedules in the text: those are shown (and kept up to date) in other parts of the page. Refer to them generally, e.g. "as listed in the release section".
 - If the anime has not aired, discuss animation and appeal only through confirmed studio/staff/source facts, as expectations, not judgements of finished work.
 - Professional, engaging, natural English. Mention the English title (or romaji if no English title) in the first introduction paragraph.
 - Plain text only inside strings (no markdown, no HTML, no emoji).
