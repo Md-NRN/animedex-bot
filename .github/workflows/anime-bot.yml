@@ -38,6 +38,7 @@ jobs:
           BLOG_ID: ${{ secrets.BLOG_ID }}
           PANEL_API_URL: ${{ secrets.PANEL_API_URL }}
           PANEL_ADMIN_KEY: ${{ secrets.PANEL_ADMIN_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           MAX_NEW_PER_RUN: "5"
         run: python main.py
 
