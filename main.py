@@ -31,6 +31,8 @@ BRAND_LINE = (
     "character guides, release information, and the latest anime news!"
 )
 DRY_RUN = os.getenv("DRY_RUN") == "1"
+ADOPT_MANUAL_POSTS = os.getenv("ADOPT_MANUAL_POSTS", "1") == "1"   # auto-update posts you wrote by hand
+FINISHED_LABEL = os.getenv("FINISHED_LABEL", "Completed")          # label when an anime finishes ("" = only drop Ongoing)
 
 STATE_FILE = Path("state.json")
 THUMB_DIR = Path("thumbs")
@@ -55,8 +57,9 @@ LIGHT_Q = """
 query ($ids: [Int]) {
   Page(page: 1, perPage: 50) {
     media(id_in: $ids, type: ANIME) {
-      id format status episodes
+      id format status episodes duration
       startDate { year month day }
+      endDate { year month day }
       nextAiringEpisode { episode airingAt }
       airingSchedule(perPage: 60) { nodes { episode airingAt } }
     }
@@ -147,12 +150,89 @@ def slugify(s):
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 
+# ---- duplicate detection: "Season 2" == "2nd Season" == "Second Season" ----------------
+_NUM_WORDS = {"second": "2", "third": "3", "fourth": "4", "fifth": "5", "sixth": "6"}
+_SEASON_MARK = re.compile(r"season\s*\d|\d(?:st|nd|rd|th)\s+season|part\s*\d", re.I)
+_BAD_TAIL = re.compile(r"(season(?!1(?!\d))|part|cour|\d)")
+
+
+def norm_title(s):
+    s = (s or "").lower()
+    s = re.sub(r"\b(second|third|fourth|fifth|sixth)\s+season\b", lambda x: f"season {_NUM_WORDS[x.group(1)]}", s)
+    s = re.sub(r"\b(\d+)(?:st|nd|rd|th)\s+season\b", r"season \1", s)
+    s = re.sub(r"\bs(\d)\b", r"season \1", s)
+    return re.sub(r"[\W_]+", "", s)
+
+
+def title_variants(titles):
+    out = set()
+    for t in titles:
+        if not t:
+            continue
+        n = norm_title(t)
+        if len(n) >= 4:
+            out.add(n)
+        pre = re.split(r"\s*[:：]\s*|\s+[-–—]\s+", str(t), maxsplit=1)[0]
+        if pre != t and _SEASON_MARK.search(pre):  # "X Season 2: Subtitle" -> "X Season 2"
+            pn = norm_title(pre)
+            if len(pn) >= 4:
+                out.add(pn)
+    return out
+
+
+def anime_variants(m):
+    t = m["title"]
+    return title_variants([t.get("english"), t.get("romaji"), t.get("native")] + list(m.get("synonyms") or [])[:5])
+
+
+def _season_set(n):
+    return {int(x) for x in re.findall(r"season(\d+)", n)} - {1}
+
+
+def primary_seasons(m):
+    t = m["title"]
+    out = set()
+    for x in (t.get("english"), t.get("romaji")):
+        out |= _season_set(norm_title(x))
+    return out
+
+
+def titles_match(titles, m):
+    """Same anime? Same name (any spelling of the season) AND the same season number."""
+    if not (title_variants(titles) & anime_variants(m)):
+        return False
+    seen = set()
+    for t in titles:
+        seen |= _season_set(norm_title(t))
+    return seen == primary_seasons(m)
+
+
+def find_post(index, m):
+    """An existing blog post (live or draft) that is already about this anime, or None."""
+    vs = [v for v in anime_variants(m) if len(v) >= 6]
+    want = primary_seasons(m)
+    for p in index.values():
+        pn = p["_n"]
+        if _season_set(pn) != want:
+            continue
+        for v in vs:
+            i = pn.find(v)
+            while i >= 0:
+                if not _BAD_TAIL.match(pn[i + len(v):]):
+                    return p
+                i = pn.find(v, i + 1)
+    return None
+
+
 def signature(m):
     n = m.get("nextAiringEpisode") or {}
     sd = m.get("startDate") or {}
+    ed = m.get("endDate") or {}
     return "|".join(
         str(x) for x in (m["status"], n.get("episode"), n.get("airingAt"),
-                         sd.get("year"), sd.get("month"), sd.get("day"))
+                         sd.get("year"), sd.get("month"), sd.get("day"),
+                         ed.get("year"), ed.get("month"), ed.get("day"),
+                         m.get("episodes"), m.get("duration"))
     )
 
 
@@ -164,7 +244,8 @@ def status_text(m):
             return f"Currently airing (Episode {n['episode'] - 1} released)"
         return "Currently airing"
     if s == "FINISHED":
-        return "Completed"
+        e = fmt_date(m.get("endDate"))
+        return f"Completed (finished airing {e})" if e else "Completed"
     if s == "NOT_YET_RELEASED":
         d = fmt_date(m.get("startDate"))
         return f"Upcoming, expected {d}" if d else "Announced, release date not confirmed"
@@ -206,6 +287,31 @@ def schedule_html(m):
     return f'<div id="adx-schedule">{body}</div>'
 
 
+def live_values(m):
+    return {
+        "adx-premiere": fmt_date(m.get("startDate")) or "Not confirmed",
+        "adx-episodes": str(m["episodes"]) if m.get("episodes") else "Not announced",
+        "adx-enddate": fmt_date(m.get("endDate")) or "Not announced",
+        "adx-duration": f"{m['duration']} minutes" if m.get("duration") else "Not announced",
+    }
+
+
+def live_span(sid, value):
+    return f'<span id="{sid}">{esc(value)}</span>'
+
+
+def lis(label, sid, value):
+    """<li> whose value is an auto-updated span (omitted when the value is unknown)."""
+    return f"<li><b>{label}:</b> {live_span(sid, value)}</li>" if value else ""
+
+
+def adopt_block(m):
+    """Small marked box inserted once into posts you wrote by hand, so they can auto-update too."""
+    return ('<div id="adx-live" style="border:1px solid #3b6fd4;background:#eef3ff;padding:10px 14px;margin:12px 0">'
+            f"<b>📡 Live Status:</b> {status_span(m)}"
+            f"<h3>Episode Release Schedule</h3>{schedule_html(m)}</div>")
+
+
 def apply_updates(content, m):
     """Replace only the auto-managed blocks; everything else the user wrote stays."""
     sch, st = schedule_html(m), status_span(m)
@@ -213,7 +319,20 @@ def apply_updates(content, m):
                           lambda _: sch, content, flags=re.S)
     content, n2 = re.subn(r'<span[^>]*id=["\']adx-status["\'][^>]*>.*?</span>',
                           lambda _: st, content, flags=re.S)
-    return content, n1 + n2
+    n3 = 0
+    for sid, val in live_values(m).items():
+        span = live_span(sid, val)
+        content, n = re.subn(r'<span[^>]*id=["\']' + sid + r'["\'][^>]*>.*?</span>',
+                             lambda _: span, content, flags=re.S)
+        n3 += n
+    return content, n1 + n2 + n3
+
+
+def adopt_into(content, m):
+    """Insert the live-status box before the first heading (else at the top). Never edits your text."""
+    block = adopt_block(m)
+    h = re.search(r"<h[1-4][ >]", content)
+    return (content[:h.start()] + block + content[h.start():]) if h else (block + content)
 
 
 # --------------------------------------------------------------------------
@@ -443,28 +562,24 @@ def build_post(m, kind, thumb, ai=None):
     if m.get("season") and m.get("seasonYear"):
         ov.append(li("Season", f"{m['season'].title()} {m['seasonYear']}"))
     if is_movie:
-        ov.append(li("Runtime", f"{m['duration']} minutes" if m.get("duration") else None))
-        ov.append(li("Release Date", premiere))
+        ov.append(lis("Runtime", "adx-duration", f"{m['duration']} minutes" if m.get("duration") else None))
+        ov.append(lis("Release Date", "adx-premiere", premiere))
     else:
-        ov.append(li("Total Episodes", m.get("episodes")))
-        ov.append(li("Episode Duration", f"{m['duration']} minutes" if m.get("duration") else None))
-        ov.append(li("Premiere Date", premiere))
-        ov.append(li("Final Episode Date", fmt_date(m.get("endDate"))))
+        ov.append(lis("Total Episodes", "adx-episodes", str(m["episodes"]) if m.get("episodes") else None))
+        ov.append(lis("Episode Duration", "adx-duration", f"{m['duration']} minutes" if m.get("duration") else None))
+        ov.append(lis("Premiere Date", "adx-premiere", premiere))
+        ov.append(lis("Final Episode Date", "adx-enddate", fmt_date(m.get("endDate"))))
     ov.append(li("Streaming Platform", ", ".join(sorted({l['site'] for l in streams}))))
     ov.append(f"<li><b>Broadcast Status:</b> {status_span(m)}</li></ul>")
     overview = "<h2>🃏 Anime Overview</h2>" + "".join(ov)
 
     # 2. introduction (data sentence + your writing)
     fw = "anime movie" if is_movie else "anime series"
-    phrase = {"airing": f"a currently airing {fw}",
-              "upcoming": f"an upcoming {fw}", "announced": f"an announced {fw}"}[kind]
-    s = f"{esc(t)} is {phrase}"
+    s = f"{esc(t)} is an {fw}"
     if studio:
         s += f" produced by {esc(studio)}"
-    if kind == "upcoming" and premiere:
-        s += f", scheduled for {esc(premiere)}"
-    elif kind == "announced":
-        s += ", with the release date not yet confirmed"
+    s += (". The premiere date is listed as " + live_span("adx-premiere", premiere) if premiere
+          else ". An official premiere date has not been confirmed yet")
     intro = "<h2>🌟 Introduction</h2>" + (ai_paras(ai, "introduction") or (
         "<p>" + s + ".</p>"
         + ph("3-5 paragraphs: source/franchise, central attraction, studio, link to previous "
@@ -528,12 +643,13 @@ def build_post(m, kind, thumb, ai=None):
                  + ph("Add confirmed platforms, regional availability and official links when announced."))
 
     # 11. release info (auto-managed block lives here)
-    rel = [f"<h2>📅 Release Date &amp; Episode Information</h2><ul>"]
-    rel.append(li("Release Date" if is_movie else "Premiere Date", premiere or "Not confirmed"))
+    vals = live_values(m)
+    rel = ["<h2>📅 Release Date &amp; Episode Information</h2><ul>"]
+    rel.append(lis("Release Date" if is_movie else "Premiere Date", "adx-premiere", vals["adx-premiere"]))
     if not is_movie:
-        rel.append(li("Total Episodes", m.get("episodes") or "Not announced"))
-        rel.append(li("Final Episode Date", fmt_date(m.get("endDate"))))
-    rel.append(li("Episode Duration" if not is_movie else "Runtime", f"{m['duration']} minutes" if m.get("duration") else None))
+        rel.append(lis("Total Episodes", "adx-episodes", vals["adx-episodes"]))
+        rel.append(lis("Final Episode Date", "adx-enddate", vals["adx-enddate"]))
+    rel.append(lis("Runtime" if is_movie else "Episode Duration", "adx-duration", vals["adx-duration"]))
     rel.append(f"<li><b>Current Status:</b> {status_span(m)}</li></ul>")
     release = "".join(rel) + "<h3>Episode Release Schedule</h3>" + schedule_html(m)
 
@@ -549,19 +665,19 @@ def build_post(m, kind, thumb, ai=None):
 
     # 15. FAQ (data-based answers, then your own)
     faq = [(f"Which studio animated {t}?",
-            f"{t} is animated by {studio}." if studio else "The animation studio has not been officially confirmed yet.")]
+            esc(f"{t} is animated by {studio}.") if studio else "The animation studio has not been officially confirmed yet.")]
     if src:
         faq.append((f"What is {t} based on?",
-                    "It is an original anime." if src == "Original" else f"{t} is based on a {src.lower()}."))
+                    esc("It is an original anime." if src == "Original" else f"{t} is based on a {src.lower()}.")))
     if not is_movie:
-        faq.append((f"How many episodes does {t} have?",
-                    f"{m['episodes']} episodes are listed." if m.get("episodes") else "The episode count has not been announced yet."))
-    faq.append((f"When does {t} release?", premiere or "An official release date has not been confirmed yet."))
+        faq.append((f"How many episodes does {t} have?", "Total episodes: " + live_span("adx-episodes", vals["adx-episodes"]) + "."))
+    faq.append((f"When does {t} release?",
+                ("Release date: " if is_movie else "Premiere date: ") + live_span("adx-premiere", vals["adx-premiere"]) + "."))
     faq.append((f"Where can I watch {t}?",
-                ", ".join(sorted({l['site'] for l in streams})) + " (availability varies by region)." if streams
+                esc(", ".join(sorted({l['site'] for l in streams})) + " (availability varies by region).") if streams
                 else "No official streaming platform has been confirmed yet."))
     faq_html = "<h2>❓ Frequently Asked Questions (FAQ)</h2>" + "".join(
-        f"<h3>Q{i}. {esc(q)}</h3><p>{esc(a)}</p>" for i, (q, a) in enumerate(faq, 1))
+        f"<h3>Q{i}. {esc(q)}</h3><p>{a}</p>" for i, (q, a) in enumerate(faq, 1))
     faq_html += ph("Add 2-5 more questions: Is it worth watching? Is there an English dub? Will there be another season? Watch order?")
 
     final = ("<h2>🎯 Final Thoughts</h2>"
@@ -625,6 +741,21 @@ class Blog:
             raise RuntimeError(f"{r.status_code} {r.reason}: {r.text[:500]}")
         return r.json()
 
+    def list_posts(self):
+        posts, token = [], None
+        while True:
+            params = {"status": ["live", "draft", "scheduled"], "fetchBodies": "false",
+                      "maxResults": 500, "view": "ADMIN"}
+            if token:
+                params["pageToken"] = token
+            r = self.s.get(f"{BLOGGER}/blogs/{self.id}/posts", params=params, timeout=60)
+            r.raise_for_status()
+            d = r.json()
+            posts += d.get("items", [])
+            token = d.get("nextPageToken")
+            if not token:
+                return posts
+
     def get(self, post_id):
         return self.s.get(f"{BLOGGER}/blogs/{self.id}/posts/{post_id}", params={"view": "ADMIN"}, timeout=30)
 
@@ -649,13 +780,35 @@ def save_state(state):
     STATE_FILE.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def fix_labels(labels, m):
+    """Upcoming -> Ongoing when airing starts; Ongoing/Upcoming -> Completed when it finishes."""
+    new = list(labels)
+    if m["status"] == "RELEASING":
+        new = ["Ongoing" if l == "Upcoming" else l for l in new]
+    elif m["status"] == "FINISHED":
+        new = [l for l in new if l not in ("Ongoing", "Upcoming")]
+        if FINISHED_LABEL:
+            new.append(FINISHED_LABEL)
+    elif m["status"] == "CANCELLED":
+        new = [l for l in new if l not in ("Ongoing", "Upcoming")]
+    return list(dict.fromkeys(new))
+
+
 def update_tracked(blog, state):
-    ids = [int(k) for k, v in state.items() if not (v.get("skip") or v.get("deleted") or v.get("done"))]
+    def tracked(v):
+        if v.get("deleted") or v.get("done") or v.get("noadopt"):
+            return False
+        if v.get("external"):
+            return ADOPT_MANUAL_POSTS            # a post you wrote by hand
+        return not v.get("skip")
+
+    ids = [int(k) for k, v in state.items() if tracked(v)]
     for i in range(0, len(ids), 50):
         for m in gql(LIGHT_Q, {"ids": ids[i:i + 50]})["Page"]["media"]:
             entry = state[str(m["id"])]
             sig = signature(m)
-            if entry.get("sig") == sig:
+            needs_adopt = entry.get("external") and not entry.get("adopted")
+            if entry.get("sig") == sig and not needs_adopt:
                 continue
             print(f"update: {entry.get('title')} ({sig})")
             if DRY_RUN:
@@ -670,15 +823,15 @@ def update_tracked(blog, state):
             post = r.json()
             old = post.get("content", "")
             new, n = apply_updates(old, m)
-            if n == 0:
+            if n == 0 and entry.get("external"):
+                new = adopt_into(old, m)          # first time on a hand-written post
+                print("  hand-written post adopted: live status box added")
+            elif n == 0:
                 print("  auto-update markers missing in post, content skipped")
-                new = old
-            # anime started airing: move it from the Upcoming label to Ongoing
+            if entry.get("external"):
+                entry["adopted"] = True
             labels = post.get("labels") or []
-            new_labels = labels
-            if m["status"] == "RELEASING" and "Upcoming" in labels:
-                new_labels = ["Ongoing" if l == "Upcoming" else l for l in labels]
-                new_labels = list(dict.fromkeys(new_labels))
+            new_labels = fix_labels(labels, m)
             if new != old or new_labels != labels:
                 blog.patch(entry["post_id"],
                            new if new != old else None,
@@ -687,6 +840,74 @@ def update_tracked(blog, state):
             if m["status"] in ("FINISHED", "CANCELLED"):
                 entry["done"] = True
             save_state(state)
+
+
+BUDGET = {"left": MAX_NEW_PER_RUN}   # new drafts allowed in this run (shared by panel + create_new)
+POSTS_INDEX = {}                       # every post already on the blog: id -> {title,url,status,_n}
+
+
+def build_posts_index(blog):
+    idx = {}
+    for p in blog.list_posts():
+        idx[p["id"]] = {"id": p["id"], "title": p.get("title", ""), "url": p.get("url"),
+                        "status": p.get("status"), "_n": norm_title(p.get("title"))}
+    return idx
+
+
+def make_draft(blog, state, m, kind):
+    title = main_title(m)
+    try:
+        path = make_thumb(m, kind, title)
+        git_push(path, f"thumbnail: {title}")
+        url = thumb_url(path)
+    except Exception as e:
+        print("  thumbnail failed, using AniList cover:", e)
+        url = m["coverImage"]["extraLarge"]
+    ai = None
+    try:
+        import writer
+        ai = writer.write_sections(m, kind, sys.modules[__name__])
+    except Exception as e:
+        print("  writer skipped:", e)
+    seo_title, content, labels = build_post(m, kind, url, ai)
+    if DRY_RUN:
+        PREVIEW_DIR.mkdir(exist_ok=True)
+        (PREVIEW_DIR / f"{m['id']}.html").write_text(f"<h1>{esc(seo_title)}</h1>" + content, encoding="utf-8")
+        print(f"preview written: {title}")
+        return
+    try:
+        post = blog.create_draft(seo_title, content, labels)
+    except RuntimeError as e:
+        if "400 " not in str(e):
+            raise
+        print(f"  draft 400 retry with minimal labels for {m['id']}: {e}")
+        post = blog.create_draft(seo_title, content, ["Anime", KIND_LABEL[kind]])
+    state[str(m["id"])] = {"post_id": post["id"], "title": title, "kind": kind, "sig": signature(m),
+                           "created": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    save_state(state)
+    print(f"draft created: {title}")
+    time.sleep(2)
+
+
+def ensure_post(blog, state, m, kind):
+    """One post per anime. Reuses a post you already wrote (live or draft), else creates a draft."""
+    key = str(m["id"])
+    if key in state:
+        return "exists"
+    match = find_post(POSTS_INDEX, m)
+    if match:
+        state[key] = {"post_id": match["id"], "title": clean_text(match.get("title"), 150), "kind": kind,
+                      "external": True, "adopted": False, "sig": "",
+                      "created": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+        if not DRY_RUN:
+            save_state(state)
+        print(f"post exists already, not duplicating: {main_title(m)} -> '{match['title']}'")
+        return "linked"
+    if BUDGET["left"] <= 0:
+        return "budget"
+    make_draft(blog, state, m, kind)
+    BUDGET["left"] -= 1
+    return "created"
 
 
 def create_new(blog, state):
@@ -698,49 +919,16 @@ def create_new(blog, state):
                 cands.append(c)
     cands.sort(key=lambda c: c["popularity"], reverse=True)
 
-    made, failed = 0, 0
+    made, failed, looked = 0, 0, 0
     for c in cands:
-        if made >= MAX_NEW_PER_RUN:
+        if BUDGET["left"] <= 0 or looked >= 40:
             break
+        looked += 1
         try:
             m = gql(DETAIL_Q, {"id": c["id"]})["Media"]
-            kind = kind_of(m)
-            title = main_title(m)
-            try:
-                path = make_thumb(m, kind, title)
-                git_push(path, f"thumbnail: {title}")
-                url = thumb_url(path)
-            except Exception as e:  # thumbnail problems must not block the post
-                print("  thumbnail failed, using AniList cover:", e)
-                url = m["coverImage"]["extraLarge"]
-            ai = None
-            try:
-                import writer
-                ai = writer.write_sections(m, kind, sys.modules[__name__])
-            except Exception as e:
-                print("  writer skipped:", e)
-            seo_title, content, labels = build_post(m, kind, url, ai)
-            if DRY_RUN:
-                PREVIEW_DIR.mkdir(exist_ok=True)
-                (PREVIEW_DIR / f"{m['id']}.html").write_text(
-                    f"<h1>{esc(seo_title)}</h1>" + content, encoding="utf-8")
-                print(f"preview written: {title}")
-            else:
-                try:
-                    post = blog.create_draft(seo_title, content, labels)
-                except RuntimeError as e:
-                    if "400 " not in str(e):
-                        raise
-                    fallback_labels = ["Anime", KIND_LABEL[kind]]
-                    print(f"  draft 400 retry with minimal labels for {c['id']}: {e}")
-                    post = blog.create_draft(seo_title, content, fallback_labels)
-                state[str(m["id"])] = {"post_id": post["id"], "title": title, "kind": kind,
-                                       "sig": signature(m),
-                                       "created": datetime.now(timezone.utc).isoformat(timespec="seconds")}
-                save_state(state)
-                print(f"draft created: {title}")
-            made += 1
-            time.sleep(2)
+            if ensure_post(blog, state, m, kind_of(m)) == "created":
+                made += 1
+            time.sleep(1)
         except Exception as e:
             failed += 1
             print(f"FAILED {c['id']}: {e}", file=sys.stderr)
@@ -750,8 +938,14 @@ def create_new(blog, state):
 def main():
     state = load_state()
     blog = None if DRY_RUN else Blog()
+    if blog:
+        try:
+            POSTS_INDEX.update(build_posts_index(blog))
+            print(f"blog: {len(POSTS_INDEX)} existing posts indexed")
+        except Exception as e:  # without the index we could create duplicates, so create nothing
+            BUDGET["left"] = 0
+            print(f"WARNING: could not list existing posts ({e}); no new drafts this run", file=sys.stderr)
     update_tracked(blog, state)
-    made, failed = create_new(blog, state)
     panel_failed = False
     try:
         import panel
@@ -759,6 +953,7 @@ def main():
     except Exception as e:
         panel_failed = True
         print(f"PANEL SYNC FAILED: {e}", file=sys.stderr)
+    made, failed = create_new(blog, state)
     if panel_failed or (made == 0 and failed > 0):
         sys.exit(1)
     sys.exit(0)
