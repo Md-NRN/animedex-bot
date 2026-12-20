@@ -329,8 +329,43 @@
     "title": "Solo Leveling: Beyond the System – The Next Chapter of Sung Jinwoo's Journey",
     "kind": "announced",
     "external": true,
-    "adopted": false,
-    "sig": "",
+    "adopted": true,
+    "sig": "NOT_YET_RELEASED|None|None|None|None|None|None|None|None|1|None",
     "created": "2026-12-20T17:04:47+00:00"
+  },
+  "187924": {
+    "post_id": "7365572137415700532",
+    "title": "Kono Subarashii Sekai ni Shukufuku wo! 4",
+    "kind": "announced",
+    "sig": "NOT_YET_RELEASED|None|None|2027|None|None|None|None|None|None|None",
+    "created": "2026-12-20T21:17:28+00:00"
+  },
+  "206874": {
+    "post_id": "4792528897656397836",
+    "title": "Guimi Zhi Zhu: Wu Mian Ren Pian",
+    "kind": "upcoming",
+    "sig": "NOT_YET_RELEASED|None|None|2027|1|None|None|None|None|None|None",
+    "created": "2026-12-20T21:17:49+00:00"
+  },
+  "189796": {
+    "post_id": "8375389312564852284",
+    "title": "Make Heroine ga Oosugiru! 2nd Season",
+    "kind": "announced",
+    "sig": "NOT_YET_RELEASED|None|None|None|None|None|None|None|None|None|None",
+    "created": "2026-12-20T21:18:09+00:00"
+  },
+  "213752": {
+    "post_id": "7275384289435020242",
+    "title": "MARRIAGETOXIN Season 2",
+    "kind": "upcoming",
+    "sig": "NOT_YET_RELEASED|1|1799157600|2027|1|5|None|None|None|None|None",
+    "created": "2026-12-20T21:18:29+00:00"
+  },
+  "162561": {
+    "post_id": "1699107279750493231",
+    "title": "NARUTO×NINKU",
+    "kind": "announced",
+    "sig": "NOT_YET_RELEASED|None|None|None|None|None|None|None|None|4|None",
+    "created": "2026-12-20T21:18:49+00:00"
   }
 }
