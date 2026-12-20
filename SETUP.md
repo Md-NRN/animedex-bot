@@ -146,3 +146,66 @@ Secrets na dile panel step skip hoy, baki bot thik cholbe. Prothom bar e `DRY_RU
 ## PART 11: Local test (optional, safe)
 
 `DRY_RUN=1 python main.py` (Windows PowerShell: `$env:DRY_RUN="1"; python main.py`) Blogger ba panel e kichu likhbe na. Draft HTML `preview/` folder e save hobe, panel er add/remove shudhu print hobe.
+
+## PART 12: Free AI diye text auto-fill (Gemini)
+
+Bot Introduction, Story, Character paragraph, Animation, Worth Watching ar Final Thoughts auto likhe dey. Shob free, kintu **ekdom bhul-hin noy, tai tumi review kore publish korba.**
+
+1. aistudio.google.com/apikey e jao (Google account diye login). **Create API key** click koro, key copy koro.
+2. GitHub repo → Settings → Secrets and variables → Actions → New repository secret: Name `GEMINI_API_KEY`, Secret = oi key.
+3. Repo te notun `writer.py` upload koro, ar `main.py` ar `.github/workflows/anime-bot.yml` replace koro.
+4. Key na thakle, ba free limit shesh hole, draft e ager moto yellow "WRITE HERE" box thake. Bot bhenge jay na.
+
+Bot model er naam nijei khuje nay (Google model er naam onek bodlay). Chaile fixed korte `GEMINI_MODEL` secret/env dao.
+
+Je section gulo ami ichchha kore auto kori ni: Fan Reaction, AnimeDex Review, OP/ED songs, Gallery, Dub/Sub, Achievements. Karon AniList e oi data nai, ar AI ke likhte dile bhul bahana ba nokol fan comment toiri korbe.
+
+## Age toiri hoye jaoa draft e AI text boshate chaile
+
+1. Blogger e oi draft gulo delete koro.
+2. `state.json` er file `{}` koro (ar je gulo `skip` koreccho oigulo rekhe dao).
+3. Actions → Run workflow.
+
+## PART 13: Duplicate bondho, details bhora, post + URL auto (notun)
+
+**Duplicate kivabe bondho hoy**
+- "Season 2", "2nd Season", "Second Season", "S2" bot ekই jinish dhore. Season 1 ar Season 2 kokhono mishay na.
+- Add korar age bot panel er shob row (title, Japanese title, alternative title, MAL/AniList link) milay.
+- Blog er shob post (published + draft) o milay. Jei anime er post age theke ache, notun draft banay na, oi post ta-ke-i use kore.
+- Tomar nijer haate dewa row (AniList link nai) bot AniList e khuje link bosay (`anilistUrl`, `malUrl`), tai oigulo airing hole auto remove hoy. Bonde ager bot er banano duplicate row thakle **bot nijer copy ta delete kore, tomar row rekhe dey.** Eta bondho korte secret `PANEL_LINK_MANUAL` = `0`.
+
+**Details kivabe bhore**
+- Episodes, Duration, Age Rating, Banner, Studio, Genres, Trailer: AniList → na thakle Jikan (MyAnimeList) theke.
+- Banner na thakle trailer er thumbnail, tao na thakle poster.
+- Je field e tumi kichu likhe diyecho oita bot kokhono bodlay na, shudhu **faka** field bhore. Proti 2 din e notun info ashle bhore.
+- Kono data kothao na thakle field faka thake. Bot kichu banay na.
+
+**Post + URL**
+- Panel e je anime row ache (AniList link shoho), tar jonno ekta post thakbe: age theke thakle seta, na thakle notun draft.
+- Draft er URL tokhon nai. Tumi publish korle proti 6 ghontar run e "AnimeDex Post URL" auto bhore jay.
+
+**Airing suru hole**
+- Panel row: Upcoming list theke delete hoy.
+- Post: status line, episode table ar label (`Upcoming` → `Ongoing`) auto bodlay. Lekha (AI text) ta static, tai status related kotha tate likha hoy na.
+- Tomar nijer lekha post e `adx-status`/`adx-schedule` marker nai, tai oigulo auto update hoy na (shudhu panel e URL link hoy).
+
+## PART 14: Tomar nijer haate dewa row/post, finish hole ki hoy, draft
+
+**Panel row (tumi nijer haate add korle-o)**
+- AniList e khuje link bosay, tarpor proti 2 din e check kore: release date, season, episodes, duration bodlale row update kore (log e `'old' -> 'new'` dekhay).
+- AniList e shudhu mash/year thakle ar tomar row te purno tarikh thakle, tomar tarikh **rekhe dey**.
+- Kono row bot ke chhute na dite chaile: `panel_state.json` e `"locked": ["ROW_ID"]` (row id panel er table e anime er nichey chhoto lekha).
+- Airing shuru hole row delete hoy.
+
+**Post (tumi nijer haate likhle-o)**
+- Bot post ta chine nile (title match kore) prothom bar ekta "📡 Live Status" box prothom heading er age boshay. **Tomar lekha kichu chhuy na.** Tarpor oi box status, episode table ar label auto update kore.
+- Nijer purono "Episode Release Schedule" table thakle seta tumi nijer haate muchte paro, box ta rekhe.
+- Bonde korte: `ADOPT_MANUAL_POSTS` = `0`. Ekta post bad dite `state.json` e oi anime er entry te `"noadopt": true`.
+
+**Anime shesh hole**
+- Status: `Completed (finished airing <date>)`.
+- Label: `Ongoing` ba `Upcoming` soriye `Completed` boshe (nam bodlate `FINISHED_LABEL`, ba `""` dile shudhu Ongoing soray).
+- Tarpor bot oi post track kora bondho kore. Panel e age-i row soriye gese (airing er shuru te).
+
+**Draft**
+- Tumi delete korba na. Draft e status, episode, date, label shob auto update hoy. Je anime ta chao na shudhu oi draft ta Blogger e delete koro, bot ar banabe na.
