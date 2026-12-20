@@ -38,14 +38,14 @@
     "post_id": "7334722365615473217",
     "title": "Dandadan 3rd Season",
     "kind": "announced",
-    "sig": "NOT_YET_RELEASED|None|None|2027|None|None",
+    "sig": "NOT_YET_RELEASED|None|None|2027|7|None",
     "created": "2026-12-19T14:57:10+00:00"
   },
   "189123": {
     "post_id": "20971344717043471",
     "title": "Blue Box Season 2",
     "kind": "airing",
-    "sig": "RELEASING|11|1797751800|2026|10|4",
+    "sig": "RELEASING|12|1798356600|2026|10|4",
     "created": "2026-12-19T14:57:20+00:00"
   },
   "171952": {
@@ -208,5 +208,40 @@
     "kind": "upcoming",
     "sig": "NOT_YET_RELEASED|1|1801728000|2027|2|4",
     "created": "2026-12-20T03:55:00+00:00"
+  },
+  "169579": {
+    "post_id": "74356931970414590",
+    "title": "The World's Finest Assassin Gets Reincarnated in Another World as an Aristocrat Season 2",
+    "kind": "upcoming",
+    "sig": "NOT_YET_RELEASED|1|1799847000|2027|1|13",
+    "created": "2026-12-20T11:43:33+00:00"
+  },
+  "217434": {
+    "post_id": "5185583906891316018",
+    "title": "Mushoku Tensei III: Isekai Ittara Honki Dasu Part 2",
+    "kind": "announced",
+    "sig": "NOT_YET_RELEASED|None|None|2027|None|None",
+    "created": "2026-12-20T11:43:42+00:00"
+  },
+  "204429": {
+    "post_id": "6028938160801997891",
+    "title": "Chainsaw Man: Shikaku-hen",
+    "kind": "announced",
+    "sig": "NOT_YET_RELEASED|None|None|2027|None|None",
+    "created": "2026-12-20T11:43:51+00:00"
+  },
+  "209827": {
+    "post_id": "5645894083325278423",
+    "title": "[Oshi no Ko] Final Season",
+    "kind": "announced",
+    "sig": "NOT_YET_RELEASED|None|None|None|None|None",
+    "created": "2026-12-20T11:44:00+00:00"
+  },
+  "178467": {
+    "post_id": "1088886687776748885",
+    "title": "Tsuki ga Michibiku Isekai Douchuu 3rd Season",
+    "kind": "announced",
+    "sig": "NOT_YET_RELEASED|None|None|None|None|None",
+    "created": "2026-12-20T11:44:09+00:00"
   }
 }
