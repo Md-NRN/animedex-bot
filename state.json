@@ -185,8 +185,9 @@
     "post_id": "2512589384197453548",
     "title": "I'm Dating a Dark Summoner",
     "kind": "airing",
-    "sig": "RELEASING|None|None|2026|10|5|2026|12|21|12|12",
-    "created": "2026-12-20T03:54:32+00:00"
+    "sig": "FINISHED|None|None|2026|10|5|2026|12|21|12|12",
+    "created": "2026-12-20T03:54:32+00:00",
+    "done": true
   },
   "206814": {
     "post_id": "7203804259385458177",
@@ -277,8 +278,8 @@
     "title": "Eleceed | Full Review, Story, Cast & More!",
     "kind": "announced",
     "external": true,
-    "adopted": false,
-    "sig": "",
+    "adopted": true,
+    "sig": "NOT_YET_RELEASED|None|None|2027|None|None|None|None|None|None|None",
     "created": "2026-12-20T16:35:30+00:00"
   },
   "204436": {
@@ -287,5 +288,49 @@
     "kind": "announced",
     "sig": "NOT_YET_RELEASED|None|None|2027|None|None|None|None|None|None|None",
     "created": "2026-12-20T16:35:51+00:00"
+  },
+  "174871": {
+    "post_id": "2086684925949638644",
+    "title": "Haikyuu!!: VS Chiisana Kyojin",
+    "kind": "upcoming",
+    "sig": "NOT_YET_RELEASED|1|1812034800|2027|6|4|2027|6|4|1|None",
+    "created": "2026-12-20T17:03:21+00:00"
+  },
+  "199342": {
+    "post_id": "5385384898778131310",
+    "title": "Hikaru ga Shinda Natsu 2nd Season",
+    "kind": "announced",
+    "sig": "NOT_YET_RELEASED|None|None|None|None|None|None|None|None|None|None",
+    "created": "2026-12-20T17:03:40+00:00"
+  },
+  "209980": {
+    "post_id": "554626648339442328",
+    "title": "I Got a Cheat Skill in Another World and Became Unrivaled in the Real World, Too 2nd Season",
+    "kind": "upcoming",
+    "sig": "NOT_YET_RELEASED|1|1799767800|2027|1|13|None|None|None|None|None",
+    "created": "2026-12-20T17:04:00+00:00"
+  },
+  "209895": {
+    "post_id": "6663069948001699604",
+    "title": "Jujutsu Kaisen: Shimetsu Kaiyuu - Kouhen",
+    "kind": "upcoming",
+    "sig": "NOT_YET_RELEASED|None|None|2027|10|None|None|None|None|None|None",
+    "created": "2026-12-20T17:04:20+00:00"
+  },
+  "205081": {
+    "post_id": "4884555683651653233",
+    "title": "Kaguya-sama wa Kokurasetai: Kanketsu-hen",
+    "kind": "announced",
+    "sig": "NOT_YET_RELEASED|None|None|None|None|None|None|None|None|1|None",
+    "created": "2026-12-20T17:04:37+00:00"
+  },
+  "213846": {
+    "post_id": "4509701095992230817",
+    "title": "Solo Leveling: Beyond the System – The Next Chapter of Sung Jinwoo's Journey",
+    "kind": "announced",
+    "external": true,
+    "adopted": false,
+    "sig": "",
+    "created": "2026-12-20T17:04:47+00:00"
   }
 }
