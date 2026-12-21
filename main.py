@@ -33,6 +33,8 @@ BRAND_LINE = (
 DRY_RUN = os.getenv("DRY_RUN") == "1"
 ADOPT_MANUAL_POSTS = os.getenv("ADOPT_MANUAL_POSTS", "1") == "1"   # auto-update posts you wrote by hand
 FINISHED_LABEL = os.getenv("FINISHED_LABEL", "Completed")          # label when an anime finishes ("" = only drop Ongoing)
+BACKFILL_DRAFTS = os.getenv("BACKFILL_DRAFTS", "0") == "1"         # refill existing Draft posts with missing sections
+BACKFILL_MAX = int(os.getenv("BACKFILL_MAX", "5"))                 # max drafts to refill per run
 
 STATE_FILE = Path("state.json")
 THUMB_DIR = Path("thumbs")
@@ -85,6 +87,7 @@ MEDIA_FIELDS = """
   airingSchedule(perPage: 60) { nodes { episode airingAt } }
 """
 DETAIL_Q = "query ($id: Int) { Media(id: $id, type: ANIME) {" + MEDIA_FIELDS + "} }"
+SEARCH_MEDIA_Q = "query ($q: String) { Page(page: 1, perPage: 1) { media(search: $q, type: ANIME, isAdult: false) {" + MEDIA_FIELDS + "} } }"
 
 
 def gql(query, variables):
@@ -173,7 +176,7 @@ def title_variants(titles):
         if len(n) >= 4:
             out.add(n)
         pre = re.split(r"\s*[:：]\s*|\s+[-–—]\s+", str(t), maxsplit=1)[0]
-        if pre != t and _SEASON_MARK.search(pre):  # "X Season 2: Subtitle" -> "X Season 2"
+        if pre != t and _SEASON_MARK.search(pre):
             pn = norm_title(pre)
             if len(pn) >= 4:
                 out.add(pn)
@@ -198,7 +201,6 @@ def primary_seasons(m):
 
 
 def titles_match(titles, m):
-    """Same anime? Same name (any spelling of the season) AND the same season number."""
     if not (title_variants(titles) & anime_variants(m)):
         return False
     seen = set()
@@ -208,7 +210,6 @@ def titles_match(titles, m):
 
 
 def find_post(index, m):
-    """An existing blog post (live or draft) that is already about this anime, or None."""
     vs = [v for v in anime_variants(m) if len(v) >= 6]
     want = primary_seasons(m)
     for p in index.values():
@@ -301,19 +302,16 @@ def live_span(sid, value):
 
 
 def lis(label, sid, value):
-    """<li> whose value is an auto-updated span (omitted when the value is unknown)."""
     return f"<li><b>{label}:</b> {live_span(sid, value)}</li>" if value else ""
 
 
 def adopt_block(m):
-    """Small marked box inserted once into posts you wrote by hand, so they can auto-update too."""
     return ('<div id="adx-live" style="border:1px solid #3b6fd4;background:#eef3ff;padding:10px 14px;margin:12px 0">'
             f"<b>📡 Live Status:</b> {status_span(m)}"
             f"<h3>Episode Release Schedule</h3>{schedule_html(m)}</div>")
 
 
 def apply_updates(content, m):
-    """Replace only the auto-managed blocks; everything else the user wrote stays."""
     sch, st = schedule_html(m), status_span(m)
     content, n1 = re.subn(r'<div[^>]*id=["\']adx-schedule["\'][^>]*>.*?</div>',
                           lambda _: sch, content, flags=re.S)
@@ -329,7 +327,6 @@ def apply_updates(content, m):
 
 
 def adopt_into(content, m):
-    """Insert the live-status box before the first heading (else at the top). Never edits your text."""
     block = adopt_block(m)
     h = re.search(r"<h[1-4][ >]", content)
     return (content[:h.start()] + block + content[h.start():]) if h else (block + content)
@@ -432,7 +429,7 @@ def git_push(path, msg):
     if pushed.returncode != 0:
         subprocess.run(["git", "pull", "--rebase", "--autostash"], check=True)
         subprocess.run(["git", "push"], check=True)
-    time.sleep(5)  # let raw.githubusercontent.com pick the file up
+    time.sleep(5)
 
 
 def thumb_url(path):
@@ -453,7 +450,6 @@ ROLE_MAP = [
     ("Script", "Scriptwriter"), ("Original Character", "Original Character Designer"),
     ("Character Design", "Character Designer"), ("Music", "Music Composer"),
 ]
-# Same labels your site menu already uses (Ongoing / Upcoming / Anime / Movies)
 KIND_LABEL = {"airing": "Ongoing", "upcoming": "Upcoming", "announced": "Upcoming"}
 TITLE_PATTERNS = {
     "airing": ["{t} Episode Schedule, Cast & Where to Watch",
@@ -544,11 +540,9 @@ def build_post(m, kind, thumb, ai=None):
     edges = (m.get("characters") or {}).get("edges") or []
     main_char = next((e["node"]["name"]["full"] for e in edges if e["role"] == "MAIN"), None)
 
-    # 0. thumbnail
     hero = (f'<div class="separator" style="clear:both;text-align:center;"><img alt="{esc(t)} anime thumbnail" '
             f'src="{thumb}" width="1200" height="630" style="max-width:100%;height:auto"/></div>')
 
-    # 1. overview
     ov = ["<ul>",
           li("Japanese Title", tt.get("native")), li("English Title", tt.get("english")),
           li("Romaji Title", tt.get("romaji")),
@@ -573,7 +567,6 @@ def build_post(m, kind, thumb, ai=None):
     ov.append(f"<li><b>Broadcast Status:</b> {status_span(m)}</li></ul>")
     overview = "<h2>🃏 Anime Overview</h2>" + "".join(ov)
 
-    # 2. introduction (data sentence + your writing)
     fw = "anime movie" if is_movie else "anime series"
     s = f"{esc(t)} is an {fw}"
     if studio:
@@ -590,7 +583,6 @@ def build_post(m, kind, thumb, ai=None):
         "characters, unique elements, themes. Spoiler-conscious. For upcoming anime use only "
         "officially confirmed story information."))
 
-    # 4. characters
     if edges:
         parts = []
         for i, e in enumerate(edges[:6], 1):
@@ -604,34 +596,34 @@ def build_post(m, kind, thumb, ai=None):
     else:
         chars = "<h2>⚔️ Main Characters</h2>" + ph("Character details are not available yet. Add only confirmed characters.")
 
-    # 5. cast
     rows = "".join(
         f"<tr><td>{esc(e['node']['name']['full'])}</td><td>{esc(', '.join(v['name']['full'] for v in e['voiceActors']))}</td></tr>"
         for e in edges if e.get("voiceActors"))
-    cast = "<h2>🎙️ Voice Actors &amp; Cast</h2>"
-    if rows:
-        cast += ('<table border="1" cellpadding="8" style="border-collapse:collapse;width:100%">'
-                 "<tr><th>Character</th><th>Japanese Voice Actor</th></tr>" + rows + "</table>")
-    cast += ph("1-2 paragraphs on notable cast members. Add the English dub cast only if officially confirmed.")
+    cast_body = ai_paras(ai, "cast_notes") or ph("1-2 paragraphs on notable cast members. Add the English dub cast only if officially confirmed.")
+    cast = "<h2>🎙️ Voice Actors &amp; Cast</h2>" + (
+        ('<table border="1" cellpadding="8" style="border-collapse:collapse;width:100%">'
+         "<tr><th>Character</th><th>Japanese Voice Actor</th></tr>" + rows + "</table>") if rows else ""
+    ) + cast_body
 
     anim = "<h2>🎨 Animation &amp; Visual Quality</h2>" + (ai_paras(ai, "animation") or ph(
         "3-5 paragraphs: studio quality, character designs, backgrounds, action, CGI, color, strengths and limits."))
-    music = "<h2>🎵 Opening &amp; Ending Theme Songs</h2>" + ph(
-        "Opening: song / artist / composer. Ending: song / artist / composer. If not announced, say so clearly.")
+    music = "<h2>🎵 Opening &amp; Ending Theme Songs</h2>" + (ai_paras(ai, "music_notes") or ph(
+        "Opening: song / artist / composer. Ending: song / artist / composer. If not announced, say so clearly."))
 
-    # 8. gallery suggestions
     g = [(f"{t} anime poster", f"{slug}-anime-poster.jpg"),
          (f"{main_char} character visual from {t}" if main_char else f"Main character visual from {t}", f"{slug}-main-character.jpg"),
          (f"Main characters from {t} anime", f"{slug}-characters.jpg"),
          (f"{t} promotional artwork", f"{slug}-promotional-art.jpg"),
          (f"{t} trailer screenshot", f"{slug}-trailer-screenshot.jpg")]
     gallery = ("<h2>🖼️ Screenshot &amp; Visual Gallery</h2>"
+               + (ai_paras(ai, "gallery_notes") or "")
                + ph("Add 4-8 images (poster, character, promo art, trailer shot). Only call an image official if the source is verified. "
                     "Suggested alt text / filename: " + " | ".join(f"{a} ({f})" for a, f in g)))
 
     dub = ("<h2>🌐 Dub &amp; Sub Status</h2><p><b>Japanese Audio:</b> Original Japanese audio.</p>"
-           + ph("English Subtitles / English Dub / other languages: Confirmed, Available or Not announced. "
-                "Regional availability differs from worldwide availability."))
+           + (ai_paras(ai, "dub_sub_notes") or ph(
+               "English Subtitles / English Dub / other languages: Confirmed, Available or Not announced. "
+               "Regional availability differs from worldwide availability.")))
 
     if streams:
         items = "".join(f'<li><a href="{esc(l["url"])}" target="_blank" rel="noopener">{esc(l["site"])}</a></li>' for l in streams)
@@ -641,8 +633,8 @@ def build_post(m, kind, thumb, ai=None):
         watch = (f"<h2>📺 Where to Watch {esc(t)}</h2>"
                  "<p>No official streaming platform has been confirmed yet.</p>"
                  + ph("Add confirmed platforms, regional availability and official links when announced."))
+    watch += ai_paras(ai, "watch_notes")
 
-    # 11. release info (auto-managed block lives here)
     vals = live_values(m)
     rel = ["<h2>📅 Release Date &amp; Episode Information</h2><ul>"]
     rel.append(lis("Release Date" if is_movie else "Premiere Date", "adx-premiere", vals["adx-premiere"]))
@@ -657,13 +649,12 @@ def build_post(m, kind, thumb, ai=None):
     worth = "<h2>🔥 What Makes This Anime Worth Watching?</h2>" + (
         "".join(f"<h3>{i}. {esc(w['heading'])}</h3><p>{esc(w['text'])}</p>" for i, w in enumerate(ww, 1))
         or ph("4-6 highlights, each with its own heading. Match them to the real genre."))
-    ach = "<h2>🏆 Achievements &amp; Popularity</h2>" + ph(
-        "Only verified awards, sales, rankings and announcements. Never invent numbers.")
-    fan = "<h2>💬 Fan Reaction &amp; AnimeDex World Review</h2>" + ph(
+    ach = "<h2>🏆 Achievements &amp; Popularity</h2>" + (ai_paras(ai, "achievements_notes") or ph(
+        "Only verified awards, sales, rankings and announcements. Never invent numbers."))
+    fan = "<h2>💬 Fan Reaction &amp; AnimeDex World Review</h2>" + (ai_paras(ai, "fan_review_notes") or ph(
         "A. Fan Reaction (real community sources only, no made-up comments). B. Your review: story, characters, "
-        "animation, soundtrack, pacing, entertainment value, then 'Our Verdict'.")
+        "animation, soundtrack, pacing, entertainment value, then 'Our Verdict'."))
 
-    # 15. FAQ (data-based answers, then your own)
     faq = [(f"Which studio animated {t}?",
             esc(f"{t} is animated by {studio}.") if studio else "The animation studio has not been officially confirmed yet.")]
     if src:
@@ -676,9 +667,14 @@ def build_post(m, kind, thumb, ai=None):
     faq.append((f"Where can I watch {t}?",
                 esc(", ".join(sorted({l['site'] for l in streams})) + " (availability varies by region).") if streams
                 else "No official streaming platform has been confirmed yet."))
+    extra_faq = "".join(
+        f"<h3>Q{len(faq) + i}. {esc(x['q'])}</h3><p>{esc(x['a'])}</p>"
+        for i, x in enumerate((ai or {}).get("faq_extras") or [], 1)
+    )
     faq_html = "<h2>❓ Frequently Asked Questions (FAQ)</h2>" + "".join(
-        f"<h3>Q{i}. {esc(q)}</h3><p>{a}</p>" for i, (q, a) in enumerate(faq, 1))
-    faq_html += ph("Add 2-5 more questions: Is it worth watching? Is there an English dub? Will there be another season? Watch order?")
+        f"<h3>Q{i}. {esc(q)}</h3><p>{a}</p>" for i, (q, a) in enumerate(faq, 1)) + extra_faq
+    if not extra_faq:
+        faq_html += ph("Add 2-5 more questions: Is it worth watching? Is there an English dub? Will there be another season? Watch order?")
 
     final = ("<h2>🎯 Final Thoughts</h2>"
              + (ai_paras(ai, "final_thoughts") or ph("2-3 paragraphs: overall appeal, strengths, target audience, worth watching or not."))
@@ -701,10 +697,8 @@ def build_post(m, kind, thumb, ai=None):
     banner = ""
     if ai:
         banner = ('<div style="border:2px solid #d9534f;background:#fdecea;padding:12px;margin:12px 0;color:#7a1f1a">'
-                  "<b>🤖 AI-DRAFTED TEXT:</b> Introduction, Story, Character paragraphs, Animation, Worth Watching and "
-                  "Final Thoughts were written by AI from AniList data. Check every fact against official sources, fix "
-                  "anything wrong, then delete this box. Fan Reaction, Review, Songs, Gallery, Dub/Sub and Achievements "
-                  "are left for you on purpose.</div>")
+                  "<b>🤖 AI-DRAFTED TEXT:</b> Article sections were written by AI from AniList/Jikan facts. "
+                  "Check every fact against official sources, fix anything wrong, then delete this box.</div>")
     content = hero + banner + "<hr/>".join(sections)
     return seo_title, content, labels
 
@@ -781,7 +775,6 @@ def save_state(state):
 
 
 def fix_labels(labels, m):
-    """Upcoming -> Ongoing when airing starts; Ongoing/Upcoming -> Completed when it finishes."""
     new = list(labels)
     if m["status"] == "RELEASING":
         new = ["Ongoing" if l == "Upcoming" else l for l in new]
@@ -799,7 +792,7 @@ def update_tracked(blog, state):
         if v.get("deleted") or v.get("done") or v.get("noadopt"):
             return False
         if v.get("external"):
-            return ADOPT_MANUAL_POSTS            # a post you wrote by hand
+            return ADOPT_MANUAL_POSTS
         return not v.get("skip")
 
     ids = [int(k) for k, v in state.items() if tracked(v)]
@@ -824,7 +817,7 @@ def update_tracked(blog, state):
             old = post.get("content", "")
             new, n = apply_updates(old, m)
             if n == 0 and entry.get("external"):
-                new = adopt_into(old, m)          # first time on a hand-written post
+                new = adopt_into(old, m)
                 print("  hand-written post adopted: live status box added")
             elif n == 0:
                 print("  auto-update markers missing in post, content skipped")
@@ -842,8 +835,8 @@ def update_tracked(blog, state):
             save_state(state)
 
 
-BUDGET = {"left": MAX_NEW_PER_RUN}   # new drafts allowed in this run (shared by panel + create_new)
-POSTS_INDEX = {}                       # every post already on the blog: id -> {title,url,status,_n}
+BUDGET = {"left": MAX_NEW_PER_RUN}
+POSTS_INDEX = {}
 
 
 def build_posts_index(blog):
@@ -890,7 +883,6 @@ def make_draft(blog, state, m, kind):
 
 
 def ensure_post(blog, state, m, kind):
-    """One post per anime. Reuses a post you already wrote (live or draft), else creates a draft."""
     key = str(m["id"])
     if key in state:
         return "exists"
@@ -908,6 +900,50 @@ def ensure_post(blog, state, m, kind):
     make_draft(blog, state, m, kind)
     BUDGET["left"] -= 1
     return "created"
+
+
+def backfill_drafts(blog):
+    if not BACKFILL_DRAFTS or not blog:
+        return
+    try:
+        import writer
+    except Exception as e:
+        print("backfill: writer import failed:", e)
+        return
+    done = 0
+    for p in POSTS_INDEX.values():
+        if done >= BACKFILL_MAX:
+            break
+        if p.get("status") != "DRAFT":
+            continue
+        full = blog.get(p["id"]).json()
+        content = full.get("content", "")
+        if "WRITE HERE" not in content and "AI-DRAFTED TEXT" in content:
+            continue
+        title = clean_text(p.get("title", ""), 120)
+        q = re.split(r"\s*[:–—-]\s*", title, maxsplit=1)[0].strip()
+        if not q:
+            continue
+        res = gql(SEARCH_MEDIA_Q, {"q": q})["Page"]["media"]
+        if not res:
+            continue
+        m = res[0]
+        kind = kind_of(m)
+        ai = writer.write_sections(m, kind, sys.modules[__name__])
+        if not ai:
+            continue
+        thumb_path = THUMB_DIR / f"{m['id']}.jpg"
+        thumb = thumb_url(thumb_path) if thumb_path.exists() else m["coverImage"]["extraLarge"]
+        _, new_content, _ = build_post(m, kind, thumb, ai)
+        for pat in (r'<div[^>]*id=["\']adx-schedule["\'][^>]*>.*?</div>',
+                    r'<span[^>]*id=["\']adx-status["\'][^>]*>.*?</span>'):
+            hit = re.search(pat, content, flags=re.S)
+            if hit:
+                new_content = re.sub(pat, lambda _, s=hit.group(0): s, new_content, flags=re.S)
+        if not DRY_RUN:
+            blog.patch(p["id"], content=new_content)
+        print(f"backfill: updated draft '{title}'")
+        done += 1
 
 
 def create_new(blog, state):
@@ -942,7 +978,7 @@ def main():
         try:
             POSTS_INDEX.update(build_posts_index(blog))
             print(f"blog: {len(POSTS_INDEX)} existing posts indexed")
-        except Exception as e:  # without the index we could create duplicates, so create nothing
+        except Exception as e:
             BUDGET["left"] = 0
             print(f"WARNING: could not list existing posts ({e}); no new drafts this run", file=sys.stderr)
     update_tracked(blog, state)
@@ -953,6 +989,7 @@ def main():
     except Exception as e:
         panel_failed = True
         print(f"PANEL SYNC FAILED: {e}", file=sys.stderr)
+    backfill_drafts(blog)
     made, failed = create_new(blog, state)
     if panel_failed or (made == 0 and failed > 0):
         sys.exit(1)
