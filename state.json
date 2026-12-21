@@ -447,5 +447,40 @@
     "kind": "upcoming",
     "sig": "NOT_YET_RELEASED|1|1799852400|2027|1|14|None|None|None|None|None",
     "created": "2026-12-21T14:32:03+00:00"
+  },
+  "219714": {
+    "post_id": "8182944220023552574",
+    "title": "SPY x FAMILY Season 4",
+    "kind": "upcoming",
+    "sig": "NOT_YET_RELEASED|None|None|2027|10|None|None|None|None|None|None",
+    "created": "2026-12-21T16:32:09+00:00"
+  },
+  "199185": {
+    "post_id": "1559474783881409944",
+    "title": "Tate no Yuusha no Nariagari Season 5",
+    "kind": "announced",
+    "sig": "NOT_YET_RELEASED|None|None|2027|None|None|None|None|None|None|None",
+    "created": "2026-12-21T16:32:19+00:00"
+  },
+  "217331": {
+    "post_id": "5234147663399339528",
+    "title": "Tensei Shitara Slime Datta Ken 4th Season Part 3",
+    "kind": "upcoming",
+    "sig": "NOT_YET_RELEASED|None|None|2027|7|None|None|None|None|None|None",
+    "created": "2026-12-21T16:32:29+00:00"
+  },
+  "200927": {
+    "post_id": "5717034267391229602",
+    "title": "The Apothecary Diaries Season 3 Cour 2",
+    "kind": "upcoming",
+    "sig": "NOT_YET_RELEASED|1|1806674400|2027|4|2|None|None|None|12|None",
+    "created": "2026-12-21T16:32:39+00:00"
+  },
+  "209247": {
+    "post_id": "3140849262872172031",
+    "title": "The Dangers in My Heart Season 3",
+    "kind": "upcoming",
+    "sig": "NOT_YET_RELEASED|None|None|2027|4|None|None|None|None|None|None",
+    "created": "2026-12-21T16:32:49+00:00"
   }
 }
