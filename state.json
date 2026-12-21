@@ -367,5 +367,49 @@
     "kind": "announced",
     "sig": "NOT_YET_RELEASED|None|None|None|None|None|None|None|None|4|None",
     "created": "2026-12-20T21:18:49+00:00"
+  },
+  "202564": {
+    "post_id": "3171046898653265396",
+    "title": "Now That We Draw",
+    "kind": "upcoming",
+    "sig": "NOT_YET_RELEASED|1|1799422200|2027|1|9|None|None|None|None|None",
+    "created": "2026-12-21T04:27:04+00:00"
+  },
+  "185543": {
+    "post_id": "8123660529816130926",
+    "title": "Nozomanu Fushi no Boukensha 2nd Season",
+    "kind": "upcoming",
+    "sig": "NOT_YET_RELEASED|None|None|2027|4|None|None|None|None|None|None",
+    "created": "2026-12-21T04:27:25+00:00"
+  },
+  "179068": {
+    "post_id": "5836769829963593048",
+    "title": "Omniscient Reader",
+    "kind": "announced",
+    "sig": "NOT_YET_RELEASED|None|None|None|None|None|None|None|None|None|None",
+    "created": "2026-12-21T04:27:45+00:00"
+  },
+  "204747": {
+    "post_id": "7603495294363667217",
+    "title": "One Punch Man Season 3 Part 2",
+    "kind": "upcoming",
+    "sig": "NOT_YET_RELEASED|1|1799503200|2027|1|9|None|None|None|None|None",
+    "created": "2026-12-21T04:28:06+00:00"
+  },
+  "219904": {
+    "post_id": "4619021170982249500",
+    "title": "Re:Zero kara Hajimeru Isekai Seikatsu 5th Season",
+    "kind": "announced",
+    "sig": "NOT_YET_RELEASED|None|None|None|None|None|None|None|None|None|None",
+    "created": "2026-12-21T04:28:26+00:00"
+  },
+  "179981": {
+    "post_id": "3757538416602418118",
+    "title": "The Wrong Way to Use Healing Magic Season 2 – Release Date, Story, Cast, Trailer & Latest Updates",
+    "kind": "upcoming",
+    "external": true,
+    "adopted": false,
+    "sig": "",
+    "created": "2026-12-21T04:28:31+00:00"
   }
 }
