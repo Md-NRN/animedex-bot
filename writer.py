@@ -3,7 +3,7 @@
 If GEMINI_API_KEY is missing, or the API fails / hits the free limit, this returns None and the
 draft simply keeps its yellow "WRITE HERE" boxes, so the bot never breaks because of the writer.
 
-The model only gets facts that AniList returned. It is told not to invent anything.
+The model only gets facts that AniList (and optional Jikan) returned. It is told not to invent anything.
 """
 import json
 import os
@@ -37,53 +37,92 @@ def candidate_models(key):
         if "flash" not in low or any(x in low for x in ("image", "tts", "live", "audio", "embedding", "thinking", "exp", "preview")):
             continue
         names.append(n)
-    names.sort(reverse=True)  # newest-looking names first
-    # try plain "flash-lite" variants early: cheapest/most likely to be on the free tier
+    names.sort(reverse=True)
     names.sort(key=lambda n: 0 if "lite" in n.lower() else 1)
     return names[:6]
+
+
+def _jikan_lite(mal_id):
+    if not mal_id:
+        return {}
+    try:
+        r = requests.get(f"https://api.jikan.moe/v4/anime/{mal_id}", timeout=20)
+        time.sleep(0.8)
+        if r.status_code != 200:
+            return {}
+        d = r.json().get("data") or {}
+        return {
+            "mal_score": d.get("score"),
+            "mal_rank": d.get("rank"),
+            "mal_popularity": d.get("popularity"),
+            "rating": d.get("rating"),
+            "synopsis_mal": (d.get("synopsis") or "")[:1200],
+        }
+    except Exception:
+        return {}
 
 
 def _facts(m, kind, bot):
     t = m["title"]
     edges = (m.get("characters") or {}).get("edges") or []
     staff = bot.staff_map(m)
+    jk = _jikan_lite(m.get("idMal"))
     return {
-        "english_title": t.get("english"), "romaji_title": t.get("romaji"), "japanese_title": t.get("native"),
-        "format": m.get("format"), "source_type": m.get("source"), "genres": m.get("genres"),
-        "studio": bot.studio_of(m), "staff": staff,
+        "kind": kind,
+        "english_title": t.get("english"),
+        "romaji_title": t.get("romaji"),
+        "japanese_title": t.get("native"),
+        "format": m.get("format"),
+        "source_type": m.get("source"),
+        "genres": m.get("genres"),
+        "studio": bot.studio_of(m),
+        "staff": staff,
         "season": f"{m.get('season')} {m.get('seasonYear')}" if m.get("season") else None,
-        "premiere_date": bot.fmt_date(m.get("startDate")), "final_episode_date": bot.fmt_date(m.get("endDate")),
-        "episodes": m.get("episodes"), "episode_minutes": m.get("duration"),
+        "premiere_date": bot.fmt_date(m.get("startDate")),
+        "final_episode_date": bot.fmt_date(m.get("endDate")),
+        "episodes": m.get("episodes"),
+        "episode_minutes": m.get("duration"),
         "streaming_platforms": sorted({l["site"] for l in bot.streaming_links(m)}),
         "characters": [
-            {"name": e["node"]["name"]["full"], "role": e["role"],
-             "japanese_voice_actor": ", ".join(v["name"]["full"] for v in e.get("voiceActors") or []) or None}
-            for e in edges[:6]],
-        "reference_synopsis": (m.get("description") or "")[:2500],
+            {
+                "name": e["node"]["name"]["full"],
+                "role": e["role"],
+                "japanese_voice_actor": ", ".join(v["name"]["full"] for v in e.get("voiceActors") or []) or None,
+            }
+            for e in edges[:6]
+        ],
+        "reference_synopsis": (m.get("description") or "")[:2200],
+        "jikan": jk,
     }
 
 
 PROMPT = """You are the staff writer of AnimeDex World, an English anime news and guide blog.
-Write the text sections of one article using ONLY the FACTS below.
+Write EVERY text section of one article using ONLY the FACTS below.
 
 STRICT RULES
-- Never invent staff, cast, dates, episode counts, songs, awards, sales, rankings, streaming platforms, plot events or character traits that are not in FACTS. If something is unknown, say it has not been announced or confirmed.
-- reference_synopsis is background only. Rewrite everything in your own words. Do not copy phrases. No major spoilers: describe the premise and setup, not twists or endings.
-- Do not claim you watched it and do not give review scores. No fake fan quotes.
-- Do NOT use wording that becomes wrong when the airing status changes (avoid "currently airing", "upcoming", "not yet released", "will premiere").
-- Do NOT write specific dates, years, episode counts or schedules in the text: those are shown (and kept up to date) in other parts of the page. Refer to them generally, e.g. "as listed in the release section".
-- If the anime has not aired, discuss animation and appeal only through confirmed studio/staff/source facts, as expectations, not judgements of finished work.
-- Professional, engaging, natural English. Mention the English title (or romaji if no English title) in the first introduction paragraph.
+- Never invent staff, cast, dates, episode counts, OP/ED songs, awards, sales, rankings, streaming platforms, plot events, or fake fan quotes.
+- If a detail is NOT in FACTS (e.g., OP/ED songs, English dub status, awards, community reaction), explicitly state "Not officially announced yet." or describe only what is confirmed in FACTS.
+- Rewrite reference_synopsis / synopsis_mal in original words; no major spoilers.
+- Do NOT use status words that go stale ("currently airing", "upcoming", "not yet released", "will premiere").
+- Do NOT hardcode specific dates, years, or episode counts in prose; refer to the release section if needed.
 - Plain text only inside strings (no markdown, no HTML, no emoji).
 
-Return ONLY valid JSON with exactly these keys:
+Return ONLY valid JSON with these exact keys:
 {{
-  "introduction": [3 or 4 paragraphs],
-  "story": [4 or 5 paragraphs: world and setting, protagonist, central conflict, notable elements and themes, how it connects to earlier seasons/source if facts say so],
-  "characters": {{ "<exact character name from FACTS>": "one paragraph (3-4 sentences) using only given facts" }},
-  "animation": [2 paragraphs],
-  "worth_watching": [ {{"heading": "short title", "text": "2-3 sentences"}} x 4 ],
-  "final_thoughts": [2 paragraphs, ending with who the anime is for]
+  "introduction": [3 or 4 paragraphs mentioning English/main title in paragraph 1],
+  "story": [4 or 5 paragraphs],
+  "characters": {{ "<exact character name from FACTS>": "3-4 sentences" }},
+  "cast_notes": [1 or 2 paragraphs on cast/VA notes],
+  "animation": [2 or 3 paragraphs],
+  "music_notes": [1 or 2 paragraphs; state OP/ED not officially announced if absent],
+  "gallery_notes": [1 paragraph on visual/poster/promo gallery notes],
+  "dub_sub_notes": [1 or 2 paragraphs on Japanese audio and sub/dub confirmation status],
+  "watch_notes": [1 paragraph on streaming availability notes],
+  "worth_watching": [ {{"heading": "short title", "text": "2-3 sentences"}} ],
+  "achievements_notes": [1 or 2 paragraphs using only jikan score/rank/popularity if present, else unconfirmed],
+  "fan_review_notes": [2 or 3 paragraphs: editorial take + note that live fan reactions should be verified],
+  "faq_extras": [ {{"q": "question", "a": "answer"}} ],
+  "final_thoughts": [2 paragraphs]
 }}
 
 FACTS:
@@ -100,16 +139,34 @@ def _extract_json(text):
 def _clean(d):
     def strs(v, n):
         return [str(x).strip() for x in v if str(x).strip()][:n] if isinstance(v, list) else []
+
     out = {
         "introduction": strs(d.get("introduction"), 5),
         "story": strs(d.get("story"), 7),
+        "cast_notes": strs(d.get("cast_notes"), 3),
         "animation": strs(d.get("animation"), 4),
+        "music_notes": strs(d.get("music_notes"), 3),
+        "gallery_notes": strs(d.get("gallery_notes"), 2),
+        "dub_sub_notes": strs(d.get("dub_sub_notes"), 3),
+        "watch_notes": strs(d.get("watch_notes"), 2),
+        "achievements_notes": strs(d.get("achievements_notes"), 3),
+        "fan_review_notes": strs(d.get("fan_review_notes"), 4),
         "final_thoughts": strs(d.get("final_thoughts"), 3),
-        "characters": {str(k): str(v).strip() for k, v in (d.get("characters") or {}).items() if str(v).strip()}
-        if isinstance(d.get("characters"), dict) else {},
+        "characters": {
+            str(k): str(v).strip()
+            for k, v in (d.get("characters") or {}).items()
+            if str(v).strip()
+        } if isinstance(d.get("characters"), dict) else {},
         "worth_watching": [
             {"heading": str(w.get("heading", "")).strip(), "text": str(w.get("text", "")).strip()}
-            for w in (d.get("worth_watching") or []) if isinstance(w, dict) and w.get("heading") and w.get("text")][:6],
+            for w in (d.get("worth_watching") or [])
+            if isinstance(w, dict) and w.get("heading") and w.get("text")
+        ][:6],
+        "faq_extras": [
+            {"q": str(x.get("q", "")).strip(), "a": str(x.get("a", "")).strip()}
+            for x in (d.get("faq_extras") or [])
+            if isinstance(x, dict) and x.get("q") and x.get("a")
+        ][:5],
     }
     if not out["introduction"] or not out["story"]:
         raise ValueError("model answer missing core sections")
@@ -135,17 +192,22 @@ def write_sections(m, kind, bot):
         for attempt in range(2):
             try:
                 r = requests.post(
-                    f"{API}/models/{name}:generateContent", headers=_headers(key), timeout=120,
-                    json={"contents": [{"parts": [{"text": prompt}]}],
-                          "generationConfig": {"temperature": 0.6, "responseMimeType": "application/json"}})
+                    f"{API}/models/{name}:generateContent",
+                    headers=_headers(key),
+                    timeout=120,
+                    json={
+                        "contents": [{"parts": [{"text": prompt}]}],
+                        "generationConfig": {"temperature": 0.5, "responseMimeType": "application/json"},
+                    },
+                )
                 if r.status_code == 429:
-                    time.sleep(20)  # free-tier per-minute limit: wait once, then try the next model
+                    time.sleep(20)
                     continue
                 r.raise_for_status()
                 text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
                 result = _clean(_extract_json(text))
-                _models = [name] + [x for x in _models if x != name]  # keep the working one first
-                time.sleep(6)  # stay under free-tier requests/minute
+                _models = [name] + [x for x in _models if x != name]
+                time.sleep(6)
                 return result
             except Exception as e:
                 print(f"writer: {name} failed ({type(e).__name__}: {str(e)[:120]})")
