@@ -136,8 +136,9 @@
     "post_id": "6024923839059773503",
     "title": "Hello, I am a Witch and my Crush Wants me to Make a Love Potion!",
     "kind": "airing",
-    "sig": "RELEASING|12|1797856200|2026|10|5|2026|12|21|12|24",
-    "created": "2026-12-19T16:02:50+00:00"
+    "sig": "FINISHED|None|None|2026|10|5|2026|12|21|12|24",
+    "created": "2026-12-19T16:02:50+00:00",
+    "done": true
   },
   "213702": {
     "post_id": "6530327497497167590",
@@ -408,8 +409,43 @@
     "title": "The Wrong Way to Use Healing Magic Season 2 – Release Date, Story, Cast, Trailer & Latest Updates",
     "kind": "upcoming",
     "external": true,
-    "adopted": false,
-    "sig": "",
+    "adopted": true,
+    "sig": "NOT_YET_RELEASED|None|None|2027|7|None|None|None|None|None|None",
     "created": "2026-12-21T04:28:31+00:00"
+  },
+  "197620": {
+    "post_id": "1135771421540062654",
+    "title": "Sekiro: No Defeat",
+    "kind": "upcoming",
+    "sig": "NOT_YET_RELEASED|None|None|2027|1|None|None|None|None|8|None",
+    "created": "2026-12-21T14:29:59+00:00"
+  },
+  "209963": {
+    "post_id": "3417531197420800764",
+    "title": "Sentenced to Be a Hero Season 2",
+    "kind": "announced",
+    "sig": "NOT_YET_RELEASED|None|None|None|None|None|None|None|None|None|None",
+    "created": "2026-12-21T14:31:31+00:00"
+  },
+  "153676": {
+    "post_id": "8060853221709739547",
+    "title": "SK∞ 2nd Season",
+    "kind": "announced",
+    "sig": "NOT_YET_RELEASED|None|None|None|None|None|None|None|None|None|None",
+    "created": "2026-12-21T14:31:42+00:00"
+  },
+  "185657": {
+    "post_id": "3167982550877295546",
+    "title": "Skip and Loafer Season 2",
+    "kind": "upcoming",
+    "sig": "NOT_YET_RELEASED|None|None|2027|4|None|None|None|None|None|None",
+    "created": "2026-12-21T14:31:53+00:00"
+  },
+  "181951": {
+    "post_id": "819863340899956378",
+    "title": "Spice and Wolf: MERCHANT MEETS THE WISE WOLF Season 2",
+    "kind": "upcoming",
+    "sig": "NOT_YET_RELEASED|1|1799852400|2027|1|14|None|None|None|None|None",
+    "created": "2026-12-21T14:32:03+00:00"
   }
 }
