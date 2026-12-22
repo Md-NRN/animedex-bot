@@ -165,7 +165,7 @@
     "post_id": "3983235231703104541",
     "title": "Nia Liston: The Merciless Maiden",
     "kind": "airing",
-    "sig": "RELEASING|12|1797942300|2026|10|6|None|None|None|25|24",
+    "sig": "RELEASING|13|1798547100|2026|10|6|None|None|None|25|24",
     "created": "2026-12-19T20:56:43+00:00"
   },
   "211496": {
@@ -502,8 +502,8 @@
     "title": "The Detective Is Already Dead Season 2 | Full Review, Story, Cast & More!",
     "kind": "airing",
     "external": true,
-    "adopted": false,
-    "sig": "",
+    "adopted": true,
+    "sig": "RELEASING|12|1798029000|2026|10|7|2026|12|30|13|24",
     "created": "2026-12-22T00:09:18+00:00"
   },
   "211778": {
@@ -517,8 +517,9 @@
     "post_id": "2002745643565048678",
     "title": "The Cold Sato-san is Only Sweet to Me",
     "kind": "airing",
-    "sig": "RELEASING|12|1797944400|2026|10|6|2026|12|22|12|24",
-    "created": "2026-12-22T00:10:36+00:00"
+    "sig": "FINISHED|None|None|2026|10|6|2026|12|22|12|24",
+    "created": "2026-12-22T00:10:36+00:00",
+    "done": true
   },
   "204011": {
     "post_id": "771483519375143445",
@@ -526,5 +527,112 @@
     "kind": "airing",
     "sig": "RELEASING|10|1798466400|2026|10|5|2026|12|28|10|24",
     "created": "2026-12-22T00:11:16+00:00"
+  },
+  "212503": {
+    "post_id": "3829011017983302243",
+    "title": "The Iceblade Sorcerer Shall Rule the World II | Full Review, Story, Cast & More!",
+    "kind": "airing",
+    "external": true,
+    "adopted": false,
+    "sig": "",
+    "created": "2026-12-22T13:36:40+00:00"
+  },
+  "195571": {
+    "post_id": "103894351308800631",
+    "title": "THE VERMILION MASK | Full Review, Story, Characters & More!",
+    "kind": "airing",
+    "external": true,
+    "adopted": false,
+    "sig": "",
+    "created": "2026-12-22T13:36:41+00:00"
+  },
+  "966": {
+    "post_id": "8284040039710785551",
+    "title": "Shin Chan",
+    "kind": "airing",
+    "sig": "RELEASING|1367|1798270200|1992|4|13|None|None|None|None|21",
+    "created": "2026-12-22T13:37:22+00:00"
+  },
+  "186742": {
+    "post_id": "5324719925847332629",
+    "title": "A Certain Dark ITEM | Full Review, Story, Cast & More!",
+    "kind": "airing",
+    "external": true,
+    "adopted": false,
+    "sig": "",
+    "created": "2026-12-22T13:37:26+00:00"
+  },
+  "198727": {
+    "post_id": "9069892150562058249",
+    "title": "Chitose Is in the Ramune Bottle Part 2 | Full Review, Story, Cast & More!",
+    "kind": "airing",
+    "external": true,
+    "adopted": false,
+    "sig": "",
+    "created": "2026-12-22T13:37:27+00:00"
+  },
+  "176314": {
+    "post_id": "2348874477015039766",
+    "title": "Sasaki and Peeps Season 2 | Full Review, Story, Cast & More!",
+    "kind": "airing",
+    "external": true,
+    "adopted": false,
+    "sig": "",
+    "created": "2026-12-22T13:37:28+00:00"
+  },
+  "203275": {
+    "post_id": "318056076259648977",
+    "title": "Devils' Crest – When a Virtual Reality Game Becomes a Deadly Nightmare",
+    "kind": "airing",
+    "external": true,
+    "adopted": false,
+    "sig": "",
+    "created": "2026-12-22T13:37:29+00:00"
+  },
+  "118123": {
+    "post_id": "1205302528578286502",
+    "title": "Holo no Graffiti",
+    "kind": "airing",
+    "sig": "RELEASING|398|1798362000|2019|5|5|None|None|None|None|2",
+    "created": "2026-12-22T13:38:16+00:00"
+  },
+  "199007": {
+    "post_id": "8792224548246804788",
+    "title": "#I'm Looking for a Zombie | Full Review, Story, Cast & More!",
+    "kind": "airing",
+    "external": true,
+    "adopted": false,
+    "sig": "",
+    "created": "2026-12-22T13:38:20+00:00"
+  },
+  "178868": {
+    "post_id": "2400910353651490070",
+    "title": "Magic Knight Rayearth (2026) | Full Review, Story, Cast & More!",
+    "kind": "airing",
+    "external": true,
+    "adopted": false,
+    "sig": "",
+    "created": "2026-12-22T13:38:21+00:00"
+  },
+  "140842": {
+    "post_id": "610683118525100685",
+    "title": "Chiikawa",
+    "kind": "airing",
+    "sig": "RELEASING|None|None|2022|4|4|None|None|None|None|2",
+    "created": "2026-12-22T13:39:08+00:00"
+  },
+  "213657": {
+    "post_id": "4923231934094305834",
+    "title": "Mission: Yozakura Family Season 2 Part 2",
+    "kind": "airing",
+    "sig": "RELEASING|12|1798358400|2026|10|11|2026|12|27|12|24",
+    "created": "2026-12-22T13:42:14+00:00"
+  },
+  "218039": {
+    "post_id": "6891969057599375825",
+    "title": "DemVAMPS",
+    "kind": "airing",
+    "sig": "RELEASING|None|None|2026|12|11|None|None|None|None|1",
+    "created": "2026-12-22T13:42:24+00:00"
   }
 }
