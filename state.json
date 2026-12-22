@@ -482,5 +482,49 @@
     "kind": "upcoming",
     "sig": "NOT_YET_RELEASED|None|None|2027|4|None|None|None|None|None|None",
     "created": "2026-12-21T16:32:49+00:00"
+  },
+  "213656": {
+    "post_id": "6458213417211549155",
+    "title": "Tsue to Tsurugi no Wistoria Season 3",
+    "kind": "announced",
+    "sig": "NOT_YET_RELEASED|None|None|None|None|None|None|None|None|None|None",
+    "created": "2026-12-22T00:08:35+00:00"
+  },
+  "205896": {
+    "post_id": "4818557986068612222",
+    "title": "Full Clearing Another World under a Goddess with Zero Believers",
+    "kind": "airing",
+    "sig": "RELEASING|12|1798381800|2026|10|11|None|None|None|None|None",
+    "created": "2026-12-22T00:09:14+00:00"
+  },
+  "152677": {
+    "post_id": "4004292605430474458",
+    "title": "The Detective Is Already Dead Season 2 | Full Review, Story, Cast & More!",
+    "kind": "airing",
+    "external": true,
+    "adopted": false,
+    "sig": "",
+    "created": "2026-12-22T00:09:18+00:00"
+  },
+  "211778": {
+    "post_id": "8084818220303354445",
+    "title": "The World's Strongest Witch",
+    "kind": "airing",
+    "sig": "RELEASING|12|1798030800|2026|10|7|2026|12|23|12|24",
+    "created": "2026-12-22T00:09:56+00:00"
+  },
+  "209502": {
+    "post_id": "2002745643565048678",
+    "title": "The Cold Sato-san is Only Sweet to Me",
+    "kind": "airing",
+    "sig": "RELEASING|12|1797944400|2026|10|6|2026|12|22|12|24",
+    "created": "2026-12-22T00:10:36+00:00"
+  },
+  "204011": {
+    "post_id": "771483519375143445",
+    "title": "PSYREN",
+    "kind": "airing",
+    "sig": "RELEASING|10|1798466400|2026|10|5|2026|12|28|10|24",
+    "created": "2026-12-22T00:11:16+00:00"
   }
 }
