@@ -25,7 +25,7 @@ def candidate_models(key):
     """Model names change often, so by default we ask the API which Flash models exist."""
     forced = os.getenv("GEMINI_MODEL")
     if forced:
-        return [forced]
+        return [forced.replace("models/", "").strip()]
     r = requests.get(f"{API}/models", headers=_headers(key), params={"pageSize": 200}, timeout=30)
     r.raise_for_status()
     names = []
@@ -34,12 +34,19 @@ def candidate_models(key):
         if "generateContent" not in mod.get("supportedGenerationMethods", []):
             continue
         low = n.lower()
-        if "flash" not in low or any(x in low for x in ("image", "tts", "live", "audio", "embedding", "thinking", "exp", "preview")):
+        if "flash" not in low or any(
+            x in low for x in ("image", "tts", "live", "audio", "embedding", "thinking", "exp", "preview", "omni")
+        ):
             continue
         names.append(n)
-    names.sort(reverse=True)
-    names.sort(key=lambda n: 0 if "lite" in n.lower() else 1)
-    return names[:6]
+    # Prefer standard flash models first, then lite variants, newest-looking first.
+    names.sort(key=lambda n: (1 if "lite" in n.lower() else 0, n), reverse=False)
+    standard = [n for n in names if "lite" not in n.lower()]
+    lite = [n for n in names if "lite" in n.lower()]
+    ordered = list(reversed(standard)) + list(reversed(lite))
+    preferred = [m for m in ("gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash") if m in ordered]
+    merged = preferred + [n for n in ordered if n not in preferred]
+    return merged[:6]
 
 
 def _jikan_lite(mal_id):
@@ -200,8 +207,8 @@ def write_sections(m, kind, bot):
                         "generationConfig": {"temperature": 0.5, "responseMimeType": "application/json"},
                     },
                 )
-                if r.status_code == 429:
-                    time.sleep(20)
+                if r.status_code in (429, 503):
+                    time.sleep(15 if r.status_code == 429 else 5)
                     continue
                 r.raise_for_status()
                 text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
