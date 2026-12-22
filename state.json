@@ -533,8 +533,8 @@
     "title": "The Iceblade Sorcerer Shall Rule the World II | Full Review, Story, Cast & More!",
     "kind": "airing",
     "external": true,
-    "adopted": false,
-    "sig": "",
+    "adopted": true,
+    "sig": "RELEASING|12|1798133280|2026|10|9|None|None|None|12|24",
     "created": "2026-12-22T13:36:40+00:00"
   },
   "195571": {
@@ -542,8 +542,8 @@
     "title": "THE VERMILION MASK | Full Review, Story, Characters & More!",
     "kind": "airing",
     "external": true,
-    "adopted": false,
-    "sig": "",
+    "adopted": true,
+    "sig": "RELEASING|12|1798273800|2026|10|10|None|None|None|None|24",
     "created": "2026-12-22T13:36:41+00:00"
   },
   "966": {
@@ -558,8 +558,8 @@
     "title": "A Certain Dark ITEM | Full Review, Story, Cast & More!",
     "kind": "airing",
     "external": true,
-    "adopted": false,
-    "sig": "",
+    "adopted": true,
+    "sig": "RELEASING|11|1798205400|2026|10|9|2026|12|25|11|23",
     "created": "2026-12-22T13:37:26+00:00"
   },
   "198727": {
@@ -567,17 +567,18 @@
     "title": "Chitose Is in the Ramune Bottle Part 2 | Full Review, Story, Cast & More!",
     "kind": "airing",
     "external": true,
-    "adopted": false,
-    "sig": "",
-    "created": "2026-12-22T13:37:27+00:00"
+    "adopted": true,
+    "sig": "FINISHED|None|None|2026|10|13|2026|12|22|11|24",
+    "created": "2026-12-22T13:37:27+00:00",
+    "done": true
   },
   "176314": {
     "post_id": "2348874477015039766",
     "title": "Sasaki and Peeps Season 2 | Full Review, Story, Cast & More!",
     "kind": "airing",
     "external": true,
-    "adopted": false,
-    "sig": "",
+    "adopted": true,
+    "sig": "RELEASING|12|1798030800|2026|10|7|2026|12|23|12|24",
     "created": "2026-12-22T13:37:28+00:00"
   },
   "203275": {
@@ -585,8 +586,8 @@
     "title": "Devils' Crest – When a Virtual Reality Game Becomes a Deadly Nightmare",
     "kind": "airing",
     "external": true,
-    "adopted": false,
-    "sig": "",
+    "adopted": true,
+    "sig": "RELEASING|9|1798200000|2026|11|6|None|None|None|None|None",
     "created": "2026-12-22T13:37:29+00:00"
   },
   "118123": {
@@ -601,8 +602,8 @@
     "title": "#I'm Looking for a Zombie | Full Review, Story, Cast & More!",
     "kind": "airing",
     "external": true,
-    "adopted": false,
-    "sig": "",
+    "adopted": true,
+    "sig": "RELEASING|12|1798295400|2026|10|3|2026|12|26|12|23",
     "created": "2026-12-22T13:38:20+00:00"
   },
   "178868": {
@@ -610,8 +611,8 @@
     "title": "Magic Knight Rayearth (2026) | Full Review, Story, Cast & More!",
     "kind": "airing",
     "external": true,
-    "adopted": false,
-    "sig": "",
+    "adopted": true,
+    "sig": "RELEASING|11|1799246700|2026|10|7|None|None|None|None|23",
     "created": "2026-12-22T13:38:21+00:00"
   },
   "140842": {
@@ -634,5 +635,76 @@
     "kind": "airing",
     "sig": "RELEASING|None|None|2026|12|11|None|None|None|None|1",
     "created": "2026-12-22T13:42:24+00:00"
+  },
+  "212799": {
+    "post_id": "6100582169729627053",
+    "title": "The Seven Knights of the Marronnier Kingdom | Full Review, Story, Cast & More!",
+    "kind": "airing",
+    "external": true,
+    "adopted": false,
+    "sig": "",
+    "created": "2026-12-22T14:39:47+00:00"
+  },
+  "187316": {
+    "post_id": "7524741830202584355",
+    "title": "Suikoden: The Anime (2026) — Story, Characters, Voice Cast & Where to Watch",
+    "kind": "airing",
+    "external": true,
+    "adopted": false,
+    "sig": "",
+    "created": "2026-12-22T14:39:48+00:00"
+  },
+  "203473": {
+    "post_id": "4565623348301216955",
+    "title": "Horror Collector | Full Review, Story, Cast & More!",
+    "kind": "airing",
+    "external": true,
+    "adopted": false,
+    "sig": "",
+    "created": "2026-12-22T14:39:49+00:00"
+  },
+  "8687": {
+    "post_id": "1541081347793460360",
+    "title": "Doraemon (2005)",
+    "kind": "airing",
+    "sig": "RELEASING|947|1798272000|2005|4|15|None|None|None|None|25",
+    "created": "2026-12-22T14:39:57+00:00"
+  },
+  "202957": {
+    "post_id": "5947048047262993553",
+    "title": "Star Detective Precure!",
+    "kind": "airing",
+    "sig": "RELEASING|47|1798327800|2026|2|1|None|None|None|51|24",
+    "created": "2026-12-22T14:40:08+00:00"
+  },
+  "209463": {
+    "post_id": "1601152769935386476",
+    "title": "From Far Away Anime (2026): Noriko and Izark’s Magical Fantasy Adventure",
+    "kind": "airing",
+    "external": true,
+    "adopted": false,
+    "sig": "",
+    "created": "2026-12-22T14:40:11+00:00"
+  },
+  "137653": {
+    "post_id": "5814596633871234531",
+    "title": "Renegade Immortal",
+    "kind": "airing",
+    "sig": "RELEASING|173|1798423200|2023|9|25|None|None|None|180|23",
+    "created": "2026-12-22T14:40:19+00:00"
+  },
+  "129963": {
+    "post_id": "7513904482269674000",
+    "title": "HOLOLIVE ALTERNATIVE Teaser PVs",
+    "kind": "airing",
+    "sig": "RELEASING|None|None|2021|5|21|None|None|None|None|2",
+    "created": "2026-12-22T14:40:30+00:00"
+  },
+  "213658": {
+    "post_id": "2782251230760672147",
+    "title": "Ace of the Diamond act II -Second Season-",
+    "kind": "airing",
+    "sig": "RELEASING|12|1798360200|2026|10|11|None|None|None|None|23",
+    "created": "2026-12-22T14:40:40+00:00"
   }
 }
