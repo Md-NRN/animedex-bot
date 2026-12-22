@@ -40,6 +40,8 @@ jobs:
           PANEL_ADMIN_KEY: ${{ secrets.PANEL_ADMIN_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           MAX_NEW_PER_RUN: "5"
+          BACKFILL_DRAFTS: "1"
+          BACKFILL_MAX: "5"
         run: python main.py
 
       - name: Save state
