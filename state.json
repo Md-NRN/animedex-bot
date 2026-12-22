@@ -80,8 +80,9 @@
     "post_id": "7095018529488980353",
     "title": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
     "kind": "airing",
-    "sig": "RELEASING|12|1797951600|2026|10|7|2026|12|23|12|24",
-    "created": "2026-12-19T15:30:14+00:00"
+    "sig": "FINISHED|None|None|2026|10|7|2026|12|23|12|24",
+    "created": "2026-12-19T15:30:14+00:00",
+    "done": true
   },
   "181641": {
     "post_id": "4737106446733796724",
@@ -165,7 +166,7 @@
     "post_id": "3983235231703104541",
     "title": "Nia Liston: The Merciless Maiden",
     "kind": "airing",
-    "sig": "RELEASING|13|1798547100|2026|10|6|None|None|None|25|24",
+    "sig": "RELEASING|13|1799151900|2026|10|6|None|None|None|25|24",
     "created": "2026-12-19T20:56:43+00:00"
   },
   "211496": {
@@ -641,8 +642,8 @@
     "title": "The Seven Knights of the Marronnier Kingdom | Full Review, Story, Cast & More!",
     "kind": "airing",
     "external": true,
-    "adopted": false,
-    "sig": "",
+    "adopted": true,
+    "sig": "RELEASING|12|1798277100|2026|10|3|None|None|None|20|25",
     "created": "2026-12-22T14:39:47+00:00"
   },
   "187316": {
@@ -650,8 +651,8 @@
     "title": "Suikoden: The Anime (2026) — Story, Characters, Voice Cast & Where to Watch",
     "kind": "airing",
     "external": true,
-    "adopted": false,
-    "sig": "",
+    "adopted": true,
+    "sig": "RELEASING|13|1798554600|2026|10|3|None|None|None|23|None",
     "created": "2026-12-22T14:39:48+00:00"
   },
   "203473": {
@@ -659,8 +660,8 @@
     "title": "Horror Collector | Full Review, Story, Cast & More!",
     "kind": "airing",
     "external": true,
-    "adopted": false,
-    "sig": "",
+    "adopted": true,
+    "sig": "RELEASING|12|1798296300|2026|10|10|None|None|None|12|25",
     "created": "2026-12-22T14:39:49+00:00"
   },
   "8687": {
@@ -682,8 +683,8 @@
     "title": "From Far Away Anime (2026): Noriko and Izark’s Magical Fantasy Adventure",
     "kind": "airing",
     "external": true,
-    "adopted": false,
-    "sig": "",
+    "adopted": true,
+    "sig": "RELEASING|13|1798988400|2026|10|5|None|None|None|None|None",
     "created": "2026-12-22T14:40:11+00:00"
   },
   "137653": {
@@ -706,5 +707,58 @@
     "kind": "airing",
     "sig": "RELEASING|12|1798360200|2026|10|11|None|None|None|None|23",
     "created": "2026-12-22T14:40:40+00:00"
+  },
+  "165159": {
+    "post_id": "4355810313942811411",
+    "title": "BEYBLADE X",
+    "kind": "airing",
+    "sig": "RELEASING|146|1798192800|2023|10|6|None|None|None|None|22",
+    "created": "2026-12-22T23:02:28+00:00"
+  },
+  "199594": {
+    "post_id": "854623888508598361",
+    "title": "TETSURYO! Meet With Tetsudou Musume",
+    "kind": "airing",
+    "sig": "RELEASING|12|1798124400|2026|10|9|2026|12|25|12|None",
+    "created": "2026-12-22T23:04:07+00:00"
+  },
+  "188034": {
+    "post_id": "5938754002230392697",
+    "title": "Girls und Panzer: Motto Love Love Sakusen desu!",
+    "kind": "airing",
+    "sig": "RELEASING|12|1798122600|2026|10|8|2026|12|24|12|24",
+    "created": "2026-12-22T23:05:35+00:00"
+  },
+  "199426": {
+    "post_id": "4422135897612026663",
+    "title": "HOTEL INHUMANS Season 2",
+    "kind": "airing",
+    "sig": "RELEASING|13|1798382700|2026|10|4|None|None|None|13|23",
+    "created": "2026-12-22T23:07:31+00:00"
+  },
+  "213068": {
+    "post_id": "5517850005457202044",
+    "title": "Dandivine | Full Review, Story, Cast & More!",
+    "kind": "airing",
+    "external": true,
+    "adopted": false,
+    "sig": "",
+    "created": "2026-12-22T23:07:34+00:00"
+  },
+  "179876": {
+    "post_id": "4624895911483369642",
+    "title": "DARK MACHINE THE ANIMATION | Full Review, Story, Cast & More!",
+    "kind": "airing",
+    "external": true,
+    "adopted": false,
+    "sig": "",
+    "created": "2026-12-22T23:07:35+00:00"
+  },
+  "202282": {
+    "post_id": "4605727312415446945",
+    "title": "Disney Twisted-Wonderland: THE ANIMATION - Season 2: EPISODE of SAVANACLAW",
+    "kind": "airing",
+    "sig": "RELEASING|None|None|2026|12|23|None|None|None|8|None",
+    "created": "2026-12-22T23:10:20+00:00"
   }
 }
