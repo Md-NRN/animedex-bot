@@ -652,7 +652,7 @@
     "kind": "airing",
     "external": true,
     "adopted": true,
-    "sig": "RELEASING|13|1798554600|2026|10|3|None|None|None|23|None",
+    "sig": "RELEASING|13|1799159400|2026|10|3|None|None|None|23|None",
     "created": "2026-12-22T14:39:48+00:00"
   },
   "203473": {
@@ -741,8 +741,8 @@
     "title": "Dandivine | Full Review, Story, Cast & More!",
     "kind": "airing",
     "external": true,
-    "adopted": false,
-    "sig": "",
+    "adopted": true,
+    "sig": "RELEASING|12|1798039800|2026|10|8|2026|12|29|12|24",
     "created": "2026-12-22T23:07:34+00:00"
   },
   "179876": {
@@ -750,9 +750,10 @@
     "title": "DARK MACHINE THE ANIMATION | Full Review, Story, Cast & More!",
     "kind": "airing",
     "external": true,
-    "adopted": false,
-    "sig": "",
-    "created": "2026-12-22T23:07:35+00:00"
+    "adopted": true,
+    "sig": "FINISHED|None|None|2026|10|14|2026|12|23|11|None",
+    "created": "2026-12-22T23:07:35+00:00",
+    "done": true
   },
   "202282": {
     "post_id": "4605727312415446945",
@@ -760,5 +761,40 @@
     "kind": "airing",
     "sig": "RELEASING|None|None|2026|12|23|None|None|None|8|None",
     "created": "2026-12-22T23:10:20+00:00"
+  },
+  "185646": {
+    "post_id": "9035971393124859202",
+    "title": "Koupen-chan",
+    "kind": "airing",
+    "sig": "RELEASING|90|1798326000|2025|4|6|None|None|None|None|2",
+    "created": "2026-12-23T05:17:20+00:00"
+  },
+  "215835": {
+    "post_id": "5192287374643477645",
+    "title": "Umayuru: Full Gate!",
+    "kind": "airing",
+    "sig": "RELEASING|13|1798372800|2026|9|27|None|None|None|26|3",
+    "created": "2026-12-23T05:18:38+00:00"
+  },
+  "186151": {
+    "post_id": "8695597254518537740",
+    "title": "Yu-Gi-Oh! CARD GAME: THE CHRONICLES",
+    "kind": "airing",
+    "sig": "RELEASING|None|None|2025|4|21|None|None|None|None|7",
+    "created": "2026-12-23T05:19:38+00:00"
+  },
+  "137683": {
+    "post_id": "7038540694983811338",
+    "title": "Soul Land 2: The Peerless Tang Clan",
+    "kind": "airing",
+    "sig": "RELEASING|185|1798250400|2023|6|24|None|None|None|202|20",
+    "created": "2026-12-23T05:21:16+00:00"
+  },
+  "186837": {
+    "post_id": "486260204950056811",
+    "title": "Tian Guan Ci Fu Duanpian",
+    "kind": "airing",
+    "sig": "RELEASING|None|None|2025|2|12|None|None|None|None|8",
+    "created": "2026-12-23T05:22:49+00:00"
   }
 }
