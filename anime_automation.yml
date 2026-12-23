@@ -1,0 +1,32 @@
+name: AnimeDex World Automation
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "15 */6 * * *"
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Self test
+        run: python self_test.py
+      - name: Run bot
+        env:
+          G_CLIENT_ID: ${{ secrets.G_CLIENT_ID }}
+          G_CLIENT_SECRET: ${{ secrets.G_CLIENT_SECRET }}
+          G_REFRESH_TOKEN: ${{ secrets.G_REFRESH_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BLOG_ID: ${{ secrets.BLOG_ID }}
+          PANEL_API_URL: ${{ secrets.PANEL_API_URL }}
+          PANEL_ADMIN_KEY: ${{ secrets.PANEL_ADMIN_KEY }}
+          THUMBNAIL_PUBLIC_BASE_URL: ${{ vars.THUMBNAIL_PUBLIC_BASE_URL }}
+          DRY_RUN: "true"
+          AUTO_UPDATE_LIVE_POSTS: "false"
+          AUTO_FILL_OLD_DRAFTS: "true"
+        run: python main.py

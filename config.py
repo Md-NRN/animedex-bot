@@ -1,0 +1,31 @@
+import os
+from dotenv import load_dotenv
+load_dotenv()
+
+def get(name, default=""):
+    return os.getenv(name, default).strip()
+
+G_CLIENT_ID = get("G_CLIENT_ID")
+G_CLIENT_SECRET = get("G_CLIENT_SECRET")
+G_REFRESH_TOKEN = get("G_REFRESH_TOKEN")
+GEMINI_API_KEY = get("GEMINI_API_KEY")
+BLOG_ID = get("BLOG_ID")
+PANEL_API_URL = get("PANEL_API_URL")
+PANEL_ADMIN_KEY = get("PANEL_ADMIN_KEY")
+THUMBNAIL_PUBLIC_BASE_URL = get("THUMBNAIL_PUBLIC_BASE_URL").rstrip("/")
+ANILIST_API_URL = get("ANILIST_API_URL", "https://graphql.anilist.co")
+DRY_RUN = get("DRY_RUN", "true").lower() == "true"
+AUTO_UPDATE_LIVE_POSTS = get("AUTO_UPDATE_LIVE_POSTS", "true").lower() == "true"
+AUTO_FILL_OLD_DRAFTS = get("AUTO_FILL_OLD_DRAFTS", "true").lower() == "true"
+MAX_DRAFTS_PER_RUN = int(get("MAX_DRAFTS_PER_RUN", "10"))
+
+def validate():
+    missing = [k for k, v in {
+        "G_CLIENT_ID": G_CLIENT_ID,
+        "G_CLIENT_SECRET": G_CLIENT_SECRET,
+        "G_REFRESH_TOKEN": G_REFRESH_TOKEN,
+        "GEMINI_API_KEY": GEMINI_API_KEY,
+        "BLOG_ID": BLOG_ID,
+    }.items() if not v]
+    if missing:
+        raise RuntimeError("Missing required environment variables: " + ", ".join(missing))
