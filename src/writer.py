@@ -14,7 +14,7 @@ Return JSON with keys title, content, labels, search_description, status.
 '''
 def generate_article(anime, existing_html=""):
     genai.configure(api_key=config.GEMINI_API_KEY)
-    model = genai.GenerativeModel("gemini-2.0-flash")
+    model = genai.GenerativeModel("gemini-3.8-flash")
     prompt = SYSTEM + "\nANIME DATA:\n" + json.dumps(anime, ensure_ascii=False) + "\nEXISTING DRAFT HTML (if any):\n" + existing_html[:12000]
     response = model.generate_content(prompt)
     raw = response.text.strip()
