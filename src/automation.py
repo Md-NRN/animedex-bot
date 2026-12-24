@@ -233,17 +233,19 @@ def generate_with_checkpoint(state, anime, existing_html=""):
 
 
 def run():
+
     config.validate()
 
     state = load_state()
 
     api = service()
+
     posts = []
 
-for post_status in ("LIVE", "DRAFT", "SCHEDULED"):
-    posts.extend(
-        list_all_posts(api, status=post_status)
-    )
+    for post_status in ("LIVE", "DRAFT", "SCHEDULED"):
+        posts.extend(
+            list_all_posts(api, status=post_status)
+        )
 
     index = {}
 
