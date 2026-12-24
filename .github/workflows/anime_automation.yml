@@ -1,22 +1,41 @@
+
 name: AnimeDex World Automation
+
 on:
   workflow_dispatch:
   schedule:
     - cron: "15 */6 * * *"
+
 permissions:
   contents: write
+
+concurrency:
+  group: animedex-automation
+  cancel-in-progress: false
+
 jobs:
   run:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install -r requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
       - name: Self test
         run: python self_test.py
-      - name: Run bot
+
+      - name: Run AnimeDex Bot
         env:
           G_CLIENT_ID: ${{ secrets.G_CLIENT_ID }}
           G_CLIENT_SECRET: ${{ secrets.G_CLIENT_SECRET }}
@@ -25,8 +44,33 @@ jobs:
           BLOG_ID: ${{ secrets.BLOG_ID }}
           PANEL_API_URL: ${{ secrets.PANEL_API_URL }}
           PANEL_ADMIN_KEY: ${{ secrets.PANEL_ADMIN_KEY }}
+
           THUMBNAIL_PUBLIC_BASE_URL: ${{ vars.THUMBNAIL_PUBLIC_BASE_URL }}
+
           DRY_RUN: "true"
           AUTO_UPDATE_LIVE_POSTS: "false"
           AUTO_FILL_OLD_DRAFTS: "true"
+
+          MAX_DRAFTS_PER_RUN: "5"
+          MAX_GEMINI_REQUESTS_24H: "15"
+
         run: python main.py
+
+      - name: Save automation checkpoint
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if [ -f state/automation_state.json ]; then
+            git add state/automation_state.json
+
+            if ! git diff --cached --quiet; then
+              git commit -m "Save AnimeDex automation checkpoint"
+              git push
+            else
+              echo "No checkpoint changes to save."
+            fi
+          else
+            echo "No checkpoint file was created."
+          fi
