@@ -49,10 +49,11 @@ def load_state():
     path = Path(config.STATE_FILE)
 
     if not path.exists():
-        return {
-            "request_timestamps": [],
-            "pending_articles": {}
-        }
+    return {
+        "request_timestamps": [],
+        "pending_articles": {},
+        "enriched_draft_ids": []
+    }
 
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -64,6 +65,7 @@ def load_state():
 
     data.setdefault("request_timestamps", [])
     data.setdefault("pending_articles", {})
+    data.setdefault("enriched_draft_ids", [])
 
     return data
 
@@ -236,7 +238,12 @@ def run():
     state = load_state()
 
     api = service()
-    posts = list_all_posts(api)
+    posts = []
+
+for post_status in ("LIVE", "DRAFT", "SCHEDULED"):
+    posts.extend(
+        list_all_posts(api, status=post_status)
+    )
 
     index = {}
 
