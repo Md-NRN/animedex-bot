@@ -317,9 +317,10 @@ for post_status in ("LIVE", "DRAFT", "SCHEDULED"):
 
                     # Existing draft enrichment.
                     if (
-                        config.AUTO_FILL_OLD_DRAFTS
-                        and has_missing_info(html)
-                    ):
+    config.AUTO_FILL_OLD_DRAFTS
+    and has_missing_info(html)
+    and post_id not in state["enriched_draft_ids"]
+):
 
                         pending_key = "draft:" + post_id
 
@@ -350,11 +351,15 @@ for post_status in ("LIVE", "DRAFT", "SCHEDULED"):
                         )
 
                         if not config.DRY_RUN:
-                            state["pending_articles"].pop(
-                                pending_key,
-                                None
-                            )
-                            save_state(state)
+    state["pending_articles"].pop(
+        pending_key,
+        None
+    )
+
+    if post_id not in state["enriched_draft_ids"]:
+        state["enriched_draft_ids"].append(post_id)
+
+    save_state(state)
 
                 processed += 1
                 continue
