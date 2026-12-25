@@ -13,7 +13,7 @@ from .blogger import (
 from .anilist import fetch_recent
 from .writer import generate_article, GeminiQuotaError
 from .thumbnail import make_thumbnail
-
+from .upcoming_sync import sync_upcoming
 
 class DailyRequestLimitReached(RuntimeError):
     """Raised when the bot reaches its own rolling 24-hour request cap."""
@@ -272,6 +272,16 @@ def run():
         add_post_to_index(index, post)
 
     anime_list = fetch_recent()
+    anime_list = fetch_recent()
+
+try:
+    sync_upcoming(anime_list, state, save_state)
+except Exception as error:
+    print(
+        "[UPCOMING] Sync failed. "
+        "Continuing Blogger automation:",
+        error,
+    )
 
     Path("output/thumbnails").mkdir(parents=True, exist_ok=True)
 
