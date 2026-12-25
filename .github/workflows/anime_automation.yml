@@ -67,6 +67,8 @@ jobs:
 
             if ! git diff --cached --quiet; then
               git commit -m "Save AnimeDex automation checkpoint"
+              git pull --rebase origin main
+              git push origin HEAD:main
               git push
             else
               echo "No checkpoint changes to save."
