@@ -98,8 +98,12 @@ def generate_article(anime, existing_html="", before_request=None):
         http_options=types.HttpOptions(
             timeout=180000,
             retry_options=types.HttpRetryOptions(
-                attempts=1
-            )
+    attempts=3,
+    initial_delay=5,
+    max_delay=30,
+    exp_base=2,
+    jitter=1
+)
         )
     )
 
