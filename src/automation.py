@@ -272,7 +272,6 @@ def run():
         add_post_to_index(index, post)
 
     anime_list = fetch_recent()
-    anime_list = fetch_recent()
 
 try:
     sync_upcoming(anime_list, state, save_state)
