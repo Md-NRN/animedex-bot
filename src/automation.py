@@ -273,14 +273,14 @@ def run():
 
     anime_list = fetch_recent()
 
-try:
-    sync_upcoming(anime_list, state, save_state)
-except Exception as error:
-    print(
-        "[UPCOMING] Sync failed. "
-        "Continuing Blogger automation:",
-        error,
-    )
+    try:
+        sync_upcoming(anime_list, state, save_state)
+    except Exception as error:
+        print(
+            "[UPCOMING] Sync failed. "
+            "Continuing Blogger automation:",
+            error,
+        )
 
     Path("output/thumbnails").mkdir(parents=True, exist_ok=True)
 
