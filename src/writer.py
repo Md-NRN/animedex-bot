@@ -1,6 +1,7 @@
 
 import json
 import re
+import time
 
 from google import genai
 from google.genai import types
@@ -98,12 +99,8 @@ def generate_article(anime, existing_html="", before_request=None):
         http_options=types.HttpOptions(
             timeout=180000,
             retry_options=types.HttpRetryOptions(
-    attempts=3,
-    initial_delay=5,
-    max_delay=30,
-    exp_base=2,
-    jitter=1
-)
+                attempts=1
+            )
         )
     )
 
@@ -123,28 +120,64 @@ def generate_article(anime, existing_html="", before_request=None):
         + "\n\nReturn only the requested JSON object."
     )
 
-    # Save the request count/checkpoint before contacting Gemini.
+    # Save request count/checkpoint before contacting Gemini.
     if before_request:
         before_request()
 
-    try:
-        response = client.models.generate_content(
-            model=config.GEMINI_MODEL,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                temperature=0.7,
-                max_output_tokens=8192,
-                response_mime_type="application/json"
+    # Retry temporary Gemini server errors up to 3 attempts.
+    response = None
+
+    for attempt in range(3):
+        try:
+            response = client.models.generate_content(
+                model=config.GEMINI_MODEL,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    temperature=0.7,
+                    max_output_tokens=8192,
+                    response_mime_type="application/json"
+                )
             )
+
+            break
+
+        except Exception as error:
+
+            if is_quota_error(error):
+                raise GeminiQuotaError(
+                    "Gemini Free Tier quota is exhausted."
+                ) from error
+
+            message = str(error).lower()
+
+            temporary_error = any(
+                code in message
+                for code in (
+                    "503",
+                    "504",
+                    "unavailable",
+                    "deadline_exceeded",
+                    "500",
+                    "502"
+                )
+            )
+
+            if not temporary_error or attempt == 2:
+                raise
+
+            wait_seconds = 10 * (2 ** attempt)
+
+            print(
+                f"[GEMINI] Temporary server error. "
+                f"Retrying in {wait_seconds} seconds..."
+            )
+
+            time.sleep(wait_seconds)
+
+    if response is None:
+        raise RuntimeError(
+            "Gemini failed to generate an article."
         )
-
-    except Exception as error:
-        if is_quota_error(error):
-            raise GeminiQuotaError(
-                "Gemini Free Tier quota is exhausted."
-            ) from error
-
-        raise
 
     raw = response.text
 
