@@ -134,7 +134,7 @@ def generate_article(anime, existing_html="", before_request=None):
                 contents=prompt,
                 config=types.GenerateContentConfig(
                     temperature=0.7,
-                    max_output_tokens=8192,
+                    max_output_tokens=4096,
                     response_mime_type="application/json"
                 )
             )
