@@ -11,7 +11,11 @@ from .blogger import (
     create_post,
 )
 from .anilist import fetch_recent
-from .writer import generate_article, GeminiQuotaError
+from .writer import (
+    generate_article,
+    GeminiQuotaError,
+    GeminiTransientError,
+)
 from .thumbnail import make_thumbnail
 from .upcoming_sync import sync_upcoming
 
@@ -353,13 +357,21 @@ def run():
                         article = state["pending_articles"].get(pending_key)
 
                         if article is None:
-                            article = generate_with_checkpoint(
-                                state,
-                                anime_data,
-                                html,
-                            )
-                            state["pending_articles"][pending_key] = article
-                            save_state(state)
+                            try:
+                                article = generate_with_checkpoint(
+                                    state,
+                                    anime_data,
+                                    html,
+                                )
+                                state["pending_articles"][pending_key] = article
+                                save_state(state)
+                            except GeminiTransientError as error:
+                                print(
+                                    "[GEMINI] Skipping draft enrichment:",
+                                    title,
+                                    "-", error,
+                                )
+                                continue
 
                         update_post(
                             api,
@@ -393,10 +405,19 @@ def run():
             article = state["pending_articles"].get(pending_key)
 
             if article is None:
-                article = generate_with_checkpoint(state, anime_data)
-                # Save generated content before attempting Blogger insertion.
-                state["pending_articles"][pending_key] = article
-                save_state(state)
+                try:
+                    article = generate_with_checkpoint(state, anime_data)
+                    # Save generated content before attempting Blogger insertion.
+                    state["pending_articles"][pending_key] = article
+                    save_state(state)
+                except GeminiTransientError as error:
+                    print(
+                        "[GEMINI] Skipping new draft:",
+                        title,
+                        "-", error,
+                    )
+                    processed += 1
+                    continue
 
             thumb_path = f"output/thumbnails/{anime_id}.jpg"
             make_thumbnail(

@@ -13,6 +13,10 @@ class GeminiQuotaError(RuntimeError):
     pass
 
 
+class GeminiTransientError(RuntimeError):
+    pass
+
+
 SYSTEM = """
 You write for AnimeDex World.
 
@@ -89,6 +93,29 @@ def is_quota_error(error):
     )
 
 
+def is_temporary_error(error):
+    if isinstance(error, (TimeoutError, ConnectionError)):
+        return True
+
+    message = str(error).lower()
+    return any(
+        code in message
+        for code in (
+            "503",
+            "504",
+            "408",
+            "524",
+            "unavailable",
+            "deadline_exceeded",
+            "deadline exceeded",
+            "timed out",
+            "timeout",
+            "500",
+            "502",
+        )
+    )
+
+
 def generate_article(anime, existing_html="", before_request=None):
 
     if not config.GEMINI_API_KEY:
@@ -120,15 +147,16 @@ def generate_article(anime, existing_html="", before_request=None):
         + "\n\nReturn only the requested JSON object."
     )
 
-    # Save request count/checkpoint before contacting Gemini.
-    if before_request:
-        before_request()
-
     # Retry temporary Gemini server errors up to 3 attempts.
     response = None
 
     for attempt in range(3):
         try:
+            # Reserve/count each actual API attempt, not just a generation
+            # batch that may require retries.
+            if before_request:
+                before_request()
+
             response = client.models.generate_content(
                 model=config.GEMINI_MODEL,
                 contents=prompt,
@@ -148,22 +176,13 @@ def generate_article(anime, existing_html="", before_request=None):
                     "Gemini Free Tier quota is exhausted."
                 ) from error
 
-            message = str(error).lower()
-
-            temporary_error = any(
-                code in message
-                for code in (
-                    "503",
-                    "504",
-                    "unavailable",
-                    "deadline_exceeded",
-                    "500",
-                    "502"
-                )
-            )
-
-            if not temporary_error or attempt == 2:
+            if not is_temporary_error(error):
                 raise
+
+            if attempt == 2:
+                raise GeminiTransientError(
+                    "Gemini is temporarily unavailable after 3 attempts."
+                ) from error
 
             wait_seconds = 10 * (2 ** attempt)
 
@@ -175,8 +194,8 @@ def generate_article(anime, existing_html="", before_request=None):
             time.sleep(wait_seconds)
 
     if response is None:
-        raise RuntimeError(
-            "Gemini failed to generate an article."
+        raise GeminiTransientError(
+            "Gemini did not return an article after temporary server errors."
         )
 
     raw = response.text
