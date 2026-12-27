@@ -1,6 +1,7 @@
 import json
 import re
 import time
+from html import escape
 from pathlib import Path
 
 from . import config
@@ -16,7 +17,7 @@ from .writer import (
     GeminiQuotaError,
     GeminiTransientError,
 )
-from .thumbnail import make_thumbnail
+from .thumbnail import make_thumbnail, upload_to_cloudinary
 from .upcoming_sync import sync_upcoming
 
 class DailyRequestLimitReached(RuntimeError):
@@ -52,6 +53,7 @@ def load_state():
             "request_timestamps": [],
             "pending_articles": {},
             "enriched_draft_ids": [],
+            "thumbnail_urls": {},
         }
 
     try:
@@ -71,6 +73,7 @@ def load_state():
     data.setdefault("request_timestamps", [])
     data.setdefault("pending_articles", {})
     data.setdefault("enriched_draft_ids", [])
+    data.setdefault("thumbnail_urls", {})
 
     if not isinstance(data["request_timestamps"], list):
         data["request_timestamps"] = []
@@ -78,6 +81,8 @@ def load_state():
         data["pending_articles"] = {}
     if not isinstance(data["enriched_draft_ids"], list):
         data["enriched_draft_ids"] = []
+    if not isinstance(data["thumbnail_urls"], dict):
+        data["thumbnail_urls"] = {}
 
     # Store IDs as strings so comparisons are consistent.
     data["enriched_draft_ids"] = [
@@ -257,13 +262,6 @@ def add_post_to_index(index, post):
         index.setdefault(key, []).append(post)
 
 
-def make_thumbnail_url(anime_id):
-    base_url = getattr(config, "THUMBNAIL_PUBLIC_BASE_URL", "").rstrip("/")
-    if not base_url:
-        return ""
-    return f"{base_url}/{anime_id}.jpg"
-
-
 def run():
     config.validate()
     state = load_state()
@@ -429,21 +427,41 @@ def run():
             )
 
             content = article["content"]
-            thumb_url = make_thumbnail_url(anime_id)
+
+            # Reuse a previously uploaded URL to avoid duplicate Cloudinary
+            # assets on later dry runs or retries.
+            thumb_url = state["thumbnail_urls"].get(anime_id, "")
+
+            if not thumb_url:
+                try:
+                    thumb_url = upload_to_cloudinary(thumb_path)
+                except Exception as error:
+                    # A thumbnail failure must not stop draft generation.
+                    print(
+                        "[CLOUDINARY] Unexpected upload error; "
+                        "continuing without thumbnail:",
+                        error,
+                    )
+                    thumb_url = ""
+
+                if thumb_url:
+                    state["thumbnail_urls"][anime_id] = thumb_url
+                    save_state(state)
 
             if thumb_url:
+                safe_title = escape(title, quote=True)
                 image_html = (
                     '<div class="separator">'
                     f'<img src="{thumb_url}" '
-                    f'alt="{title} anime thumbnail" '
+                    f'alt="{safe_title} anime thumbnail" '
                     'width="1200" />'
                     '</div>'
                 )
                 content = image_html + content
             else:
                 print(
-                    "Thumbnail was generated locally but not added to "
-                    "the Blogger post: THUMBNAIL_PUBLIC_BASE_URL is empty."
+                    "[CLOUDINARY] Thumbnail was generated locally but "
+                    "could not be uploaded; continuing without thumbnail."
                 )
 
             create_post(
