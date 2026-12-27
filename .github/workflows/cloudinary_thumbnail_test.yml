@@ -1,0 +1,67 @@
+
+name: Cloudinary Thumbnail Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  thumbnail-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install thumbnail dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install Pillow requests
+
+      - name: Generate and upload one sample thumbnail
+        env:
+          CLOUDINARY_CLOUD_NAME: ${{ vars.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_UPLOAD_PRESET: ${{ vars.CLOUDINARY_UPLOAD_PRESET }}
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from src.thumbnail import make_thumbnail, upload_to_cloudinary
+
+          output = Path("artifacts/cloudinary-test.jpg")
+
+          print("[CLOUDINARY TEST] Generating sample thumbnail...")
+
+          make_thumbnail(
+              title="Cloudinary Upload Test",
+              status="TEST",
+              season="2026",
+              studio="AnimeDex World",
+              output=str(output),
+          )
+
+          if not output.exists() or output.stat().st_size == 0:
+              raise RuntimeError("Thumbnail generation failed.")
+
+          print(
+              f"[CLOUDINARY TEST] Generated: "
+              f"{output} ({output.stat().st_size} bytes)"
+          )
+
+          print("[CLOUDINARY TEST] Uploading one sample...")
+
+          image_url = upload_to_cloudinary(str(output))
+
+          if not image_url:
+              raise RuntimeError("Cloudinary upload failed.")
+
+          print("[CLOUDINARY TEST] Upload successful.")
+          print(f"[CLOUDINARY TEST] Secure URL: {image_url}")
+          PY
