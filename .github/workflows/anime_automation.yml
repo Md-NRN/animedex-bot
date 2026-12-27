@@ -45,7 +45,8 @@ jobs:
           PANEL_API_URL: ${{ secrets.PANEL_API_URL }}
           PANEL_ADMIN_KEY: ${{ secrets.PANEL_ADMIN_KEY }}
 
-          THUMBNAIL_PUBLIC_BASE_URL: ${{ vars.THUMBNAIL_PUBLIC_BASE_URL }}
+          CLOUDINARY_CLOUD_NAME: ${{ vars.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_UPLOAD_PRESET: ${{ vars.CLOUDINARY_UPLOAD_PRESET }}
 
           DRY_RUN: "true"
           AUTO_UPDATE_LIVE_POSTS: "false"
