@@ -179,8 +179,6 @@ def has_missing_info(html):
 
 def needs_article_migration(html):
     html = html or ""
-    if "<hr" in html.lower():
-        return True
     if html.count('class="adw-seo-details"') != 1:
         return True
     if 'class="adw-featured-image"' not in html:
@@ -188,14 +186,20 @@ def needs_article_migration(html):
 
     heading_pattern = re.compile(r"<h2\b[^>]*>.*?</h2>", re.I | re.S)
     headings = list(heading_pattern.finditer(html))
+    section_count = 0
     for heading in headings:
         if "anime overview" in _heading_text(heading.group()):
             continue
+        section_count += 1
         prefix = html[:heading.start()].rstrip()
-        if not prefix.endswith("<!--more--></p>"):
+        if section_count == 1:
+            has_break = prefix.endswith("<!--more--></p>")
+        else:
+            has_break = bool(re.search(r"<hr\b[^>]*>\s*$", prefix, re.I))
+        if not has_break:
             return True
 
-    return False
+    return html.count("<!--more-->") != 1
 
 
 def ensure_episode_tracker(html):
@@ -377,17 +381,26 @@ def update_episode_block(html, anime):
 
 def format_section_breaks(content):
     heading_pattern = re.compile(
-        r"(?:(?:<p>\s*<!--more-->\s*</p>\s*)+)?"
+        r"(?:(?:<p>\s*<!--more-->\s*</p>|<hr\b[^>]*>)\s*)*"
         r"(<h2\b[^>]*>.*?</h2>)",
         re.I | re.S,
     )
 
+    section_count = 0
+
     def add_break(match):
+        nonlocal section_count
         heading = match.group(1)
         heading_text = re.sub(r"<[^>]+>", " ", heading).strip().casefold()
         if "anime overview" in heading_text:
             return heading
-        return "<p><!--more--></p>" + heading
+        section_count += 1
+        separator = (
+            "<p><!--more--></p>"
+            if section_count == 1
+            else "<hr />"
+        )
+        return separator + heading
 
     return heading_pattern.sub(add_break, content)
 

@@ -28,7 +28,8 @@ class AutomationFormatTests(unittest.TestCase):
             "<p><!--more--></p><h2>Anime Overview</h2>",
             result,
         )
-        self.assertEqual(result.count("<p><!--more--></p>"), 2)
+        self.assertEqual(result.count("<p><!--more--></p>"), 1)
+        self.assertEqual(result.count("<hr />"), 1)
 
     def test_episode_tracker_marks_previous_episode_and_adds_next(self):
         content = (
@@ -180,7 +181,8 @@ class AutomationFormatTests(unittest.TestCase):
             result.index("Episode Release Schedule"),
             result.index("Screenshot / Visual Gallery"),
         )
-        self.assertNotIn("<hr", result)
+        self.assertEqual(result.count("<!--more-->"), 1)
+        self.assertGreater(result.count("<hr />"), 1)
         self.assertNotIn(
             "<p><!--more--></p><h2>💧 Anime Overview</h2>",
             result,
@@ -235,6 +237,25 @@ class AutomationFormatTests(unittest.TestCase):
                 "<hr><h2>Introduction</h2><p>Story</p>"
             )
         )
+
+    def test_formatted_article_uses_one_blogger_jump_break(self):
+        article = {
+            "title": "Sample Anime",
+            "content": "<h2>Anime Overview</h2><p>Overview.</p>",
+            "labels": ["Anime"],
+            "search_description": "Sample anime details.",
+        }
+        anime = {"title": "Sample Anime"}
+        article["content"] = format_article_sections(article["content"], anime)
+        article["content"] = add_featured_image(
+            article["content"],
+            "Sample Anime",
+            "https://cloudinary.example/sample.jpg",
+        )
+        article["content"] = add_seo_details(article, anime)
+
+        self.assertEqual(article["content"].count("<!--more-->"), 1)
+        self.assertFalse(needs_article_migration(article["content"]))
 
 
 if __name__ == "__main__":
