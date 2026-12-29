@@ -2,9 +2,14 @@ import unittest
 
 from src.automation import (
     add_seo_details,
+    add_featured_image,
     ensure_episode_tracker,
+    format_article_sections,
     format_section_breaks,
+    find_matching_posts,
     labels_for,
+    needs_article_migration,
+    thumbnail_cache_key,
     update_episode_block,
 )
 
@@ -113,6 +118,123 @@ class AutomationFormatTests(unittest.TestCase):
         self.assertIn("Featured Image Alt Text:", result)
         self.assertIn("sample-anime-trailer-screenshot.jpg", result)
         self.assertIn("delete this whole box before publishing", result)
+
+    def test_seo_details_are_replaced_instead_of_duplicated(self):
+        article = {
+            "title": "Sample Anime",
+            "content": (
+                "<h2>Anime Overview</h2><p>Overview</p>"
+                '<div class="adw-seo-details"><h2>SEO Details</h2>'
+                "<p>Old SEO box</p></div>"
+            ),
+            "labels": ["Anime"],
+            "search_description": "Sample anime details.",
+        }
+
+        result = add_seo_details(article, {"title": "Sample Anime"})
+
+        self.assertEqual(result.count('class="adw-seo-details"'), 1)
+        self.assertNotIn("Old SEO box", result)
+
+    def test_article_formatter_builds_all_sections_and_overview_fields(self):
+        anime = {
+            "title": "Sample Anime",
+            "titles": {"english": "Sample Anime", "native": "サンプル"},
+            "author": "Sample Creator",
+            "studio": "Sample Studio",
+            "start_date": {"year": 2025, "month": 4},
+            "end_date": {"year": 2025, "month": 9},
+            "episodes": 12,
+            "genres": ["Fantasy"],
+        }
+        source = (
+            "<h2>Anime Overview</h2><p>A useful overview.</p>"
+            "<h2>Introduction</h2><p>Intro content.</p>"
+            "<h2>Where to Watch</h2><p>Streaming info.</p>"
+        )
+
+        result = format_article_sections(source, anime)
+
+        for heading in (
+            "Anime Overview",
+            "Introduction",
+            "Story Overview",
+            "Main Characters",
+            "Voice Actors and Cast",
+            "Animation and Visual Style",
+            "Episode Release Schedule",
+            "Screenshot / Visual Gallery",
+            "Dub Status",
+            "Streaming",
+            "Upcoming Episodes and Future Projects",
+            "Ratings and Review",
+            "Fan Reaction and Commentary Review",
+            "Final Thoughts",
+            "FAQs",
+        ):
+            self.assertIn(heading, result)
+
+        for value in ("Sample Creator", "Sample Studio", "April 2025", "12 Episodes"):
+            self.assertIn(value, result)
+        self.assertLess(
+            result.index("Episode Release Schedule"),
+            result.index("Screenshot / Visual Gallery"),
+        )
+        self.assertNotIn("<hr", result)
+        self.assertNotIn(
+            "<p><!--more--></p><h2>💧 Anime Overview</h2>",
+            result,
+        )
+
+    def test_thumbnail_cache_key_bypasses_legacy_thumbnail_urls(self):
+        legacy_cache = {"7": "https://cloudinary.example/old.jpg"}
+
+        self.assertNotIn(thumbnail_cache_key("7"), legacy_cache)
+
+    def test_featured_image_replaces_legacy_header_image(self):
+        source = (
+            '<div class="separator"><img src="old.jpg" /></div>'
+            "<h2>Anime Overview</h2><p>Overview</p>"
+        )
+
+        result = add_featured_image(
+            source,
+            "Sample Anime",
+            "https://cloudinary.example/new.jpg",
+        )
+
+        self.assertNotIn("old.jpg", result)
+        self.assertIn('src="https://cloudinary.example/new.jpg"', result)
+        self.assertEqual(result.count("adw-featured-image"), 1)
+
+    def test_existing_draft_title_with_generated_suffix_is_matched(self):
+        index = {
+            "trinity blood complete anime overview characters story guide": [
+                {"id": "draft-1", "title": "Trinity Blood: Complete Anime Overview"}
+            ],
+            "trinity blood stampede": [
+                {"id": "different-series", "title": "Trinity Blood Stampede"}
+            ],
+        }
+
+        matches = find_matching_posts(
+            index,
+            {
+                "title": "Trinity Blood",
+                "titles": {"english": "Trinity Blood"},
+            },
+        )
+
+        self.assertEqual([post["id"] for post in matches], ["draft-1"])
+
+    def test_old_draft_needs_format_migration(self):
+        self.assertTrue(
+            needs_article_migration(
+                '<div class="separator"><img src="old.jpg" /></div>'
+                "<h2>Anime Overview</h2><p>Overview</p>"
+                "<hr><h2>Introduction</h2><p>Story</p>"
+            )
+        )
 
 
 if __name__ == "__main__":

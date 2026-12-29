@@ -2,7 +2,7 @@ import json
 import re
 import time
 from datetime import datetime, timezone
-from html import escape
+from html import escape, unescape
 from pathlib import Path
 
 from . import config
@@ -175,6 +175,27 @@ def has_missing_info(html):
     html = (html or "").lower()
     markers = ("tba", "to be announced", "not announced")
     return len(html) < 1800 or any(marker in html for marker in markers)
+
+
+def needs_article_migration(html):
+    html = html or ""
+    if "<hr" in html.lower():
+        return True
+    if html.count('class="adw-seo-details"') != 1:
+        return True
+    if 'class="adw-featured-image"' not in html:
+        return True
+
+    heading_pattern = re.compile(r"<h2\b[^>]*>.*?</h2>", re.I | re.S)
+    headings = list(heading_pattern.finditer(html))
+    for heading in headings:
+        if "anime overview" in _heading_text(heading.group()):
+            continue
+        prefix = html[:heading.start()].rstrip()
+        if not prefix.endswith("<!--more--></p>"):
+            return True
+
+    return False
 
 
 def ensure_episode_tracker(html):
@@ -371,8 +392,244 @@ def format_section_breaks(content):
     return heading_pattern.sub(add_break, content)
 
 
+REQUIRED_SECTIONS = (
+    ("introduction", "📖 Introduction"),
+    ("story", "📜 Story Overview"),
+    ("characters", "👥 Main Characters"),
+    ("cast", "🎙️ Voice Actors and Cast"),
+    ("animation", "🎨 Animation and Visual Style"),
+    ("episodes", "📅 Episode Release Schedule"),
+    ("gallery", "🖼️ Screenshot / Visual Gallery"),
+    ("dub", "🗣️ Dub Status"),
+    ("streaming", "📺 Streaming"),
+    ("future", "🗓️ Upcoming Episodes and Future Projects"),
+    ("ratings", "⭐ Ratings and Review"),
+    ("reaction", "💬 Fan Reaction and Commentary Review"),
+    ("final", "🏁 Final Thoughts"),
+    ("faqs", "❓ FAQs"),
+)
+
+
+def _heading_text(heading):
+    return unescape(re.sub(r"<[^>]+>", " ", heading)).casefold().strip()
+
+
+def _section_key(heading):
+    text = _heading_text(heading)
+    if "anime overview" in text:
+        return "overview"
+    if "episode" in text or "schedule" in text:
+        return "episodes"
+    if "screenshot" in text or "visual gallery" in text or "visual showcase" in text:
+        return "gallery"
+    if "dub" in text or "voice track" in text:
+        return "dub"
+    if "streaming" in text or "where to watch" in text:
+        return "streaming"
+    if "future" in text or "upcoming" in text or "next season" in text:
+        return "future"
+    if "fan reaction" in text or "commentary" in text:
+        return "reaction"
+    if "rating" in text or "review" in text or "popularity" in text:
+        return "ratings"
+    if "final thought" in text or "conclusion" in text:
+        return "final"
+    if "faq" in text or "frequently asked" in text:
+        return "faqs"
+    if "character" in text or "cast" in text or "voice actor" in text:
+        return "cast" if "voice" in text or "cast" in text else "characters"
+    if "animation" in text or "visual style" in text or "sound" in text:
+        return "animation"
+    if "story" in text or "plot" in text or "synopsis" in text:
+        return "story"
+    if "introduction" in text or text.startswith("intro"):
+        return "introduction"
+    return None
+
+
+def _date_label(date_data):
+    if not isinstance(date_data, dict) or not date_data.get("year"):
+        return ""
+    try:
+        year = int(date_data["year"])
+        month = int(date_data.get("month") or 1)
+        day = int(date_data.get("day") or 1)
+        value = datetime(year, month, day)
+    except (TypeError, ValueError):
+        return ""
+
+    if date_data.get("day"):
+        return value.strftime("%B %d, %Y")
+    if date_data.get("month"):
+        return value.strftime("%B %Y")
+    return str(year)
+
+
+def _overview_html(anime, existing_overview=""):
+    titles = anime.get("titles") or {}
+    start = _date_label(anime.get("start_date"))
+    end = _date_label(anime.get("end_date"))
+    if start and end:
+        original_run = f"{start} – {end}"
+    else:
+        original_run = start or end or "Not confirmed"
+
+    episodes = anime.get("episodes")
+    episodes = f"{episodes} Episodes" if episodes else "Not confirmed"
+    genres = ", ".join(anime.get("genres") or []) or "Not confirmed"
+    fields = (
+        ("Japanese Title", titles.get("native") or "Not confirmed"),
+        ("English Title", titles.get("english") or anime.get("title") or "Not confirmed"),
+        ("Author / Original Creator", anime.get("author") or "Not confirmed"),
+        ("Studio", anime.get("studio") or "Not confirmed"),
+        ("Original Run", original_run),
+        ("Episodes", episodes),
+        ("Genres", genres),
+    )
+    rows = "".join(
+        f"<tr><th>{escape(label)}</th><td>{escape(str(value))}</td></tr>"
+        for label, value in fields
+    )
+    lead = re.sub(r"<table\b[^>]*>.*?</table>", "", existing_overview, flags=re.I | re.S)
+    if not lead.strip():
+        lead = (
+            f"<p><strong>{escape(anime.get('title') or 'Anime')}</strong> "
+            "anime overview and verified production details.</p>"
+        )
+    return lead + (
+        '<table border="1" cellpadding="8" cellspacing="0" '
+        'style="border-collapse:collapse;width:100%">'
+        f"<tbody>{rows}</tbody></table>"
+    )
+
+
+def format_article_sections(content, anime):
+    content = re.sub(
+        r'<div\b[^>]*class=["\'][^"\']*adw-seo-details[^"\']*["\'][^>]*>.*?</div>',
+        "",
+        content or "",
+        flags=re.I | re.S,
+    )
+    content = re.sub(r"<hr\b[^>]*>", "", content, flags=re.I)
+    heading_pattern = re.compile(r"<h2\b[^>]*>.*?</h2>", re.I | re.S)
+    headings = list(heading_pattern.finditer(content))
+    prefix = content[:headings[0].start()] if headings else content
+    sections = {}
+
+    for index, heading in enumerate(headings):
+        section_end = (
+            headings[index + 1].start()
+            if index + 1 < len(headings)
+            else len(content)
+        )
+        key = _section_key(heading.group())
+        if key and key not in sections:
+            sections[key] = content[heading.end():section_end].strip()
+
+    overview = sections.get("overview", "")
+    rendered = [
+        "<h2>💧 Anime Overview</h2>" + _overview_html(anime, overview)
+    ]
+    fallback = (
+        "<p>No verified information is available in the current source "
+        "data. This section will be updated when reliable details are "
+        "confirmed.</p>"
+    )
+
+    for key, heading in REQUIRED_SECTIONS:
+        body = sections.get(key, "")
+        if key == "episodes":
+            body = ensure_episode_tracker(
+                f"<h2>{heading}</h2>{body}"
+            )
+            match = heading_pattern.search(body)
+            body = body[match.end():] if match else body
+        if not body:
+            body = fallback
+        rendered.append(f"<h2>{heading}</h2>{body}")
+
+    return format_section_breaks(prefix + "".join(rendered))
+
+
 def _slugify(value):
     return re.sub(r"[^a-z0-9]+", "-", (value or "").lower()).strip("-")
+
+
+def thumbnail_cache_key(anime_id):
+    return f"{anime_id}:layout-v2"
+
+
+def add_featured_image(content, title, image_url):
+    if not image_url:
+        return content
+
+    heading = re.search(r"<h2\b", content, re.I)
+    if heading:
+        prefix, remainder = content[:heading.start()], content[heading.start():]
+    else:
+        prefix, remainder = content, ""
+
+    prefix = re.sub(
+        r'<div\b[^>]*class=["\'][^"\']*separator[^"\']*["\'][^>]*>.*?</div>',
+        "",
+        prefix,
+        flags=re.I | re.S,
+    )
+    prefix = re.sub(
+        r'<div\b[^>]*class=["\'][^"\']*adw-featured-image[^"\']*["\'][^>]*>.*?</div>',
+        "",
+        prefix,
+        flags=re.I | re.S,
+    )
+    safe_title = escape(title, quote=True)
+    image_html = (
+        '<div class="adw-featured-image">'
+        f'<img src="{escape(image_url, quote=True)}" '
+        f'alt="{safe_title} anime thumbnail" '
+        'width="1200" height="630" '
+        'style="max-width:100%;height:auto" />'
+        '</div>'
+    )
+    return image_html + prefix + remainder
+
+
+def get_thumbnail_url(anime_data, state):
+    anime_id = str(anime_data["anilist_id"])
+    thumb_path = f"output/thumbnails/{anime_id}.jpg"
+    make_thumbnail(
+        anime_data["title"],
+        anime_data["status"],
+        anime_data["season"],
+        anime_data["studio"],
+        thumb_path,
+        anime_data.get("cover_image", ""),
+    )
+
+    cache_key = thumbnail_cache_key(anime_id)
+    thumb_url = state["thumbnail_urls"].get(cache_key, "")
+    if thumb_url:
+        print("[CLOUDINARY] Reusing current-layout thumbnail.")
+        return thumb_url
+
+    try:
+        thumb_url = upload_to_cloudinary(thumb_path)
+    except Exception as error:
+        print(
+            "[CLOUDINARY] Unexpected upload error; continuing without thumbnail:",
+            error,
+        )
+        return ""
+
+    if thumb_url:
+        state["thumbnail_urls"][cache_key] = thumb_url
+        save_state(state)
+    else:
+        print(
+            "[CLOUDINARY] Thumbnail was generated locally but "
+            "could not be uploaded; continuing without thumbnail."
+        )
+
+    return thumb_url
 
 
 def add_seo_details(article, anime):
@@ -414,7 +671,14 @@ def add_seo_details(article, anime):
         "</div>"
     )
 
-    return format_section_breaks(article.get("content", "") + details)
+    content = article.get("content", "") or ""
+    content = re.sub(
+        r'<div\b[^>]*class=["\'][^"\']*adw-seo-details[^"\']*["\'][^>]*>.*?</div>',
+        "",
+        content,
+        flags=re.I | re.S,
+    )
+    return format_section_breaks(content + details)
 
 
 def build_anime_data(anime):
@@ -438,6 +702,19 @@ def build_anime_data(anime):
         f"{anime.get('season') or 'TBA'} "
         f"{anime.get('seasonYear') or ''}"
     ).strip()
+    staff_edges = (anime.get("staff") or {}).get("edges") or []
+    creator = next(
+        (
+            edge.get("node", {}).get("name", {}).get("full")
+            for edge in staff_edges
+            if any(
+                marker in (edge.get("role") or "").lower()
+                for marker in ("original", "creator", "author")
+            )
+            and edge.get("node", {}).get("name", {}).get("full")
+        ),
+        "",
+    )
 
     return {
         "anilist_id": anime["id"],
@@ -454,6 +731,7 @@ def build_anime_data(anime):
         "episodes": anime.get("episodes"),
         "description": anime.get("description"),
         "studio": studio,
+        "author": creator,
         "genres": anime.get("genres") or [],
         "site_url": anime.get("siteUrl"),
         "next_episode": anime.get("nextAiringEpisode"),
@@ -489,6 +767,52 @@ def add_post_to_index(index, post):
         index.setdefault(key, []).append(post)
 
 
+def find_matching_posts(index, anime_data):
+    titles = anime_data.get("titles") or {}
+    aliases = {
+        norm(value)
+        for value in (
+            anime_data.get("title"),
+            titles.get("english"),
+            titles.get("romaji"),
+            titles.get("native"),
+        )
+        if value
+    }
+    matches = {
+        str(post.get("id")): post
+        for alias in aliases
+        for post in index.get(alias, [])
+        if post.get("id")
+    }
+    title_suffixes = (
+        "anime",
+        "complete",
+        "full",
+        "overview",
+        "guide",
+        "story",
+        "characters",
+        "review",
+        "episode",
+        "cast",
+        "release",
+    )
+    for key, posts in index.items():
+        for alias in aliases:
+            if not key.startswith(alias + " "):
+                continue
+            suffix = key[len(alias):].strip()
+            if not suffix.startswith(title_suffixes):
+                continue
+            for post in posts:
+                post_id = str(post.get("id", ""))
+                if post_id:
+                    matches[post_id] = post
+
+    return list(matches.values())
+
+
 def run():
     config.validate()
     state = load_state()
@@ -515,10 +839,18 @@ def run():
 
     processed = 0
     drafts_created = 0
+    drafts_updated = 0
     draft_candidates_seen = set()
 
     try:
         for anime in anime_list:
+            if drafts_updated >= config.MAX_DRAFT_UPDATES_PER_RUN:
+                print(
+                    "Per-run draft update limit reached. "
+                    "Remaining drafts will be checked next run."
+                )
+                break
+
             anime_data = build_anime_data(anime)
 
             anime_id = str(anime_data["anilist_id"])
@@ -533,7 +865,7 @@ def run():
                 continue
             draft_candidates_seen.add(key)
 
-            matches = index.get(key, [])
+            matches = find_matching_posts(index, anime_data)
             new_labels = labels_for(
                 status,
                 anime_data.get("format"),
@@ -543,6 +875,8 @@ def run():
             # Existing Blogger post(s).
             if matches:
                 for post in matches:
+                    if drafts_updated >= config.MAX_DRAFT_UPDATES_PER_RUN:
+                        break
                     post_status = (post.get("status") or "").upper()
                     post_id = str(post.get("id", ""))
                     html = post.get("content", "") or ""
@@ -579,7 +913,10 @@ def run():
                     # Enrich a draft only once after a successful real update.
                     if (
                         config.AUTO_FILL_OLD_DRAFTS
-                        and has_missing_info(html)
+                        and (
+                            has_missing_info(html)
+                            or needs_article_migration(html)
+                        )
                         and post_id not in state["enriched_draft_ids"]
                     ):
                         pending_key = "draft:" + post_id
@@ -609,10 +946,17 @@ def run():
                             article.get("labels"),
                         )
                         article["content"] = update_episode_block(
-                            ensure_episode_tracker(
-                                article.get("content", "")
+                            format_article_sections(
+                                article.get("content", ""),
+                                anime_data,
                             ),
                             anime_data,
+                        )
+                        thumb_url = get_thumbnail_url(anime_data, state)
+                        article["content"] = add_featured_image(
+                            article["content"],
+                            title,
+                            thumb_url,
                         )
                         article["content"] = add_seo_details(article, anime_data)
                         update_post(
@@ -623,6 +967,7 @@ def run():
                             article.get("labels", new_labels),
                             True,
                         )
+                        drafts_updated += 1
 
                         # update_post returns None in DRY_RUN mode.
                         # Only mark enriched after a real Blogger update.
@@ -668,59 +1013,16 @@ def run():
                 article.get("labels"),
             )
             article["content"] = update_episode_block(
-                ensure_episode_tracker(article.get("content", "")),
+                format_article_sections(article.get("content", ""), anime_data),
                 anime_data,
             )
             article["content"] = add_seo_details(article, anime_data)
 
-            thumb_path = f"output/thumbnails/{anime_id}.jpg"
-            make_thumbnail(
+            content = add_featured_image(
+                article["content"],
                 title,
-                status,
-                anime_data["season"],
-                anime_data["studio"],
-                thumb_path,
-                anime_data.get("cover_image", ""),
+                get_thumbnail_url(anime_data, state),
             )
-
-            content = article["content"]
-
-            # Reuse a previously uploaded URL to avoid duplicate Cloudinary
-            # assets on later dry runs or retries.
-            thumb_url = state["thumbnail_urls"].get(anime_id, "")
-
-            if not thumb_url:
-                try:
-                    thumb_url = upload_to_cloudinary(thumb_path)
-                except Exception as error:
-                    # A thumbnail failure must not stop draft generation.
-                    print(
-                        "[CLOUDINARY] Unexpected upload error; "
-                        "continuing without thumbnail:",
-                        error,
-                    )
-                    thumb_url = ""
-
-                if thumb_url:
-                    state["thumbnail_urls"][anime_id] = thumb_url
-                    save_state(state)
-
-            if thumb_url:
-                safe_title = escape(title, quote=True)
-                image_html = (
-                    '<div class="separator">'
-                    f'<img src="{thumb_url}" '
-                    f'alt="{safe_title} anime thumbnail" '
-                    'width="1200" height="630" '
-                    'style="max-width:100%;height:auto" />'
-                    '</div>'
-                )
-                content = image_html + content
-            else:
-                print(
-                    "[CLOUDINARY] Thumbnail was generated locally but "
-                    "could not be uploaded; continuing without thumbnail."
-                )
 
             create_post(
                 api,
@@ -739,7 +1041,8 @@ def run():
 
         print(
             f"Processed {processed} anime candidates. "
-            f"New draft candidates: {drafts_created}."
+            f"New draft candidates: {drafts_created}. "
+            f"Existing drafts updated: {drafts_updated}."
         )
 
     except DailyRequestLimitReached as error:

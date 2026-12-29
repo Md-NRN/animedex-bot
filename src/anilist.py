@@ -45,6 +45,16 @@ query ($page:Int,$perPage:Int) {
           name
         }
       }
+      staff(perPage:5, sort:RELEVANCE) {
+        edges {
+          role
+          node {
+            name {
+              full
+            }
+          }
+        }
+      }
       nextAiringEpisode {
         airingAt
         timeUntilAiring

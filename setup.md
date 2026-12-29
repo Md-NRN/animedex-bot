@@ -8,7 +8,7 @@ This is an integration-ready code foundation, not a verified production deployme
 - AniList metadata/schedule discovery.
 - Gemini article generation using AnimeDex World section guidance.
 - Blogger post scan and exact-title duplicate protection.
-- Existing draft enrichment path.
+- Existing incomplete draft enrichment path, using the same fixed section template and branded thumbnail.
 - Episode/status and label updates for posts containing explicit `ADW:EPISODE_TRACKER_START/END` markers. New drafts are given these markers automatically.
 - Upcoming Admin API adapter stub.
 
@@ -38,7 +38,7 @@ After the dry-run succeeds, change workflow environment `DRY_RUN` to `"false"`. 
 The scheduled GitHub Actions workflow enables `AUTO_UPDATE_LIVE_POSTS`. It changes only exact-title matched posts with the explicit episode tracker markers; it does not rewrite the article body outside that tracker. Existing older posts without markers remain unchanged. To preview changes, temporarily set `DRY_RUN` to `"true"` in the workflow; the scheduled workflow otherwise performs the configured live tracker updates.
 
 ## Existing incomplete drafts
-The bot scans Blogger posts and can enrich exact-title matches when it has enough metadata. It does not safely identify every draft with a vague title, nor can it infer a season from ambiguous text. Review output before allowing writes.
+The scheduled workflow enriches exact-title matched drafts that are short or contain obvious missing-information placeholders. It does not identify every draft with a vague title or infer a season from ambiguous text. Drafts remain drafts and are not published by the bot.
 
 ## Thumbnail hosting
 The bot downloads the anime cover image from AniList, creates a branded 1200x630 thumbnail locally at `output/thumbnails/<anilist_id>.jpg`, then uploads it to Cloudinary using `CLOUDINARY_CLOUD_NAME` and `CLOUDINARY_UPLOAD_PRESET`. No Google image-search credentials are used. A branded overlay does not change the source image's license; check that each image is appropriate to reuse.

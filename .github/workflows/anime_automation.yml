@@ -50,9 +50,10 @@ jobs:
 
           DRY_RUN: "false"
           AUTO_UPDATE_LIVE_POSTS: "false"
-          AUTO_FILL_OLD_DRAFTS: "false"
+          AUTO_FILL_OLD_DRAFTS: "true"
 
           MAX_DRAFTS_PER_RUN: "1"
+          MAX_DRAFT_UPDATES_PER_RUN: "1"
           MAX_GEMINI_REQUESTS_24H: "15"
 
         run: python main.py

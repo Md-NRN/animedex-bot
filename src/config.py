@@ -39,6 +39,9 @@ AUTO_FILL_OLD_DRAFTS = (
 )
 
 MAX_DRAFTS_PER_RUN = int(get("MAX_DRAFTS_PER_RUN", "5"))
+MAX_DRAFT_UPDATES_PER_RUN = int(
+    get("MAX_DRAFT_UPDATES_PER_RUN", "1")
+)
 
 # Conservative rolling 24-hour Gemini request cap.
 MAX_GEMINI_REQUESTS_24H = int(
@@ -73,4 +76,8 @@ def validate():
     if MAX_GEMINI_REQUESTS_24H < 1:
         raise RuntimeError(
             "MAX_GEMINI_REQUESTS_24H must be at least 1."
+        )
+    if MAX_DRAFT_UPDATES_PER_RUN < 1:
+        raise RuntimeError(
+            "MAX_DRAFT_UPDATES_PER_RUN must be at least 1."
         )
