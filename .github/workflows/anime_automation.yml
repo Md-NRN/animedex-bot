@@ -48,9 +48,9 @@ jobs:
           CLOUDINARY_CLOUD_NAME: ${{ vars.CLOUDINARY_CLOUD_NAME }}
           CLOUDINARY_UPLOAD_PRESET: ${{ vars.CLOUDINARY_UPLOAD_PRESET }}
 
-          DRY_RUN: "true"
-          AUTO_UPDATE_LIVE_POSTS: "true"
-          AUTO_FILL_OLD_DRAFTS: "true"
+          DRY_RUN: "false"
+          AUTO_UPDATE_LIVE_POSTS: "false"
+          AUTO_FILL_OLD_DRAFTS: "false"
 
           MAX_DRAFTS_PER_RUN: "1"
           MAX_GEMINI_REQUESTS_24H: "15"
