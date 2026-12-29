@@ -20,6 +20,10 @@ query ($page:Int,$perPage:Int) {
         english
         native
       }
+      coverImage {
+        large
+        extraLarge
+      }
       format
       status
       season

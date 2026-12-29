@@ -1,15 +1,15 @@
 # AnimeDex World Automation — v3 integration package
 
 ## Important status
-This is an integration-ready code foundation, not a verified production deployment. Test with `DRY_RUN=true` first. The workflow intentionally keeps live writes disabled and dry-run enabled until you change the workflow after validating API access and your Apps Script contract.
+This is an integration-ready code foundation, not a verified production deployment. Local configuration defaults to `DRY_RUN=true`; the scheduled GitHub Actions workflow uses `DRY_RUN=false`, creates Blogger drafts, and updates marked live episode trackers.
 
 ## Included
-- Original 1200x630 thumbnail generator (`src/thumbnail.py`); it uses generated gradients/shapes and does not copy official anime artwork.
+- 1200x630 thumbnail generator (`src/thumbnail.py`) using the AniList cover image on the left and the title, season/studio, and AnimeDex World branding on the right. Cloudinary hosts the finished thumbnail.
 - AniList metadata/schedule discovery.
 - Gemini article generation using AnimeDex World section guidance.
 - Blogger post scan and exact-title duplicate protection.
 - Existing draft enrichment path.
-- Safe episode/status update path only for posts containing explicit `ADW:EPISODE_TRACKER_START/END` markers.
+- Episode/status and label updates for posts containing explicit `ADW:EPISODE_TRACKER_START/END` markers. New drafts are given these markers automatically.
 - Upcoming Admin API adapter stub.
 
 ## GitHub secrets
@@ -22,14 +22,11 @@ Add:
 - `PANEL_API_URL`
 - `PANEL_ADMIN_KEY`
 
-Optional repository variable:
-- `THUMBNAIL_PUBLIC_BASE_URL`
-
 Do not upload `.env`, OAuth token JSON, or secret values to GitHub.
 
 ## First run
 1. Upload all files to repository root.
-2. Keep workflow values `DRY_RUN=true`, `AUTO_UPDATE_LIVE_POSTS=false`.
+2. For a preview, temporarily set workflow `DRY_RUN=true`; the workflow's live setting updates only posts with episode markers.
 3. Run Actions > AnimeDex World Automation > Run workflow.
 4. Inspect logs and generated `output/thumbnails` artifacts (the workflow currently does not upload artifacts).
 5. Validate Blogger API access before enabling writes.
@@ -37,18 +34,14 @@ Do not upload `.env`, OAuth token JSON, or secret values to GitHub.
 ## Enable draft creation
 After the dry-run succeeds, change workflow environment `DRY_RUN` to `"false"`. New posts are still inserted as drafts.
 
-## Enable automatic live episode/status updates
-Only after reviewing the exact Blogger update behavior:
-1. Set `DRY_RUN` to `"false"`.
-2. Set `AUTO_UPDATE_LIVE_POSTS` to `"true"`.
-3. Keep in mind only posts containing the explicit episode tracker markers are modified. Existing older posts without markers are left unchanged.
-4. Add those markers manually or run a reviewed migration that inserts a tracker section. Do not blindly rewrite all live posts.
+## Automatic live episode/status updates
+The scheduled GitHub Actions workflow enables `AUTO_UPDATE_LIVE_POSTS`. It changes only exact-title matched posts with the explicit episode tracker markers; it does not rewrite the article body outside that tracker. Existing older posts without markers remain unchanged. To preview changes, temporarily set `DRY_RUN` to `"true"` in the workflow; the scheduled workflow otherwise performs the configured live tracker updates.
 
 ## Existing incomplete drafts
 The bot scans Blogger posts and can enrich exact-title matches when it has enough metadata. It does not safely identify every draft with a vague title, nor can it infer a season from ambiguous text. Review output before allowing writes.
 
 ## Thumbnail hosting
-The thumbnail is generated locally at `output/thumbnails/<anilist_id>.jpg`. For Blogger to display it, host the file at a stable public URL and set `THUMBNAIL_PUBLIC_BASE_URL` to the matching base URL. GitHub Actions does not automatically publish these images in this package. Configure GitHub Pages or a dedicated image host before expecting thumbnail URLs to work.
+The bot downloads the anime cover image from AniList, creates a branded 1200x630 thumbnail locally at `output/thumbnails/<anilist_id>.jpg`, then uploads it to Cloudinary using `CLOUDINARY_CLOUD_NAME` and `CLOUDINARY_UPLOAD_PRESET`. No Google image-search credentials are used. A branded overlay does not change the source image's license; check that each image is appropriate to reuse.
 
 ## Upcoming Admin API
 `src/panel.py` is a generic adapter and currently sends `{action, adminKey, ...}` as JSON. Your Apps Script deployment may expect query parameters or a different key field. Confirm the deployed `doPost` contract and adjust this adapter before enabling list/update/delete operations. No upcoming sheet mutation is performed by default.

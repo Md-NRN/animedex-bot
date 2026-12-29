@@ -49,7 +49,7 @@ jobs:
           CLOUDINARY_UPLOAD_PRESET: ${{ vars.CLOUDINARY_UPLOAD_PRESET }}
 
           DRY_RUN: "false"
-          AUTO_UPDATE_LIVE_POSTS: "false"
+          AUTO_UPDATE_LIVE_POSTS: "true"
           AUTO_FILL_OLD_DRAFTS: "false"
 
           MAX_DRAFTS_PER_RUN: "1"

@@ -1,6 +1,7 @@
 import json
 import re
 import time
+from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
 
@@ -28,17 +29,38 @@ def norm(value):
     return re.sub(r"[^a-z0-9]+", " ", (value or "").lower()).strip()
 
 
-def labels_for(status, anime_format=None):
+def labels_for(status, anime_format=None, anime=None, extra_labels=None):
     if status == "RELEASING":
-        return ["Anime", "Ongoing"]
+        labels = ["Anime", "Ongoing"]
+    elif status == "FINISHED":
+        labels = ["Anime", "Completed", "Finished"]
+    elif anime_format == "MOVIE":
+        labels = ["Anime", "Upcoming", "Theatrical"]
+    else:
+        labels = ["Anime", "Upcoming"]
 
-    if status == "FINISHED":
-        return ["Anime", "Completed", "Finished"]
+    anime = anime or {}
+    titles = anime.get("titles") or {}
+    candidates = [
+        anime.get("title"),
+        titles.get("english"),
+        titles.get("romaji"),
+        titles.get("native"),
+        *anime.get("genres", []),
+        anime.get("season"),
+        "Anime News",
+        "Anime Release Date",
+        *(extra_labels or []),
+    ]
 
-    if anime_format == "MOVIE":
-        return ["Anime", "Upcoming", "Theatrical"]
+    for candidate in candidates:
+        label = " ".join(str(candidate or "").split()).strip()
+        if label and label.casefold() not in {
+            existing.casefold() for existing in labels
+        }:
+            labels.append(label[:100])
 
-    return ["Anime", "Upcoming"]
+    return labels
 
 
 def anime_status(anime):
@@ -155,6 +177,75 @@ def has_missing_info(html):
     return len(html) < 1800 or any(marker in html for marker in markers)
 
 
+def ensure_episode_tracker(html):
+    start = "<!-- ADW:EPISODE_TRACKER_START -->"
+    end = "<!-- ADW:EPISODE_TRACKER_END -->"
+    heading_pattern = re.compile(r"<h2\b[^>]*>.*?</h2>", re.I | re.S)
+    gallery_pattern = re.compile(
+        r"<h2\b[^>]*>.*?screenshot\s*/\s*visual\s*gallery.*?</h2>",
+        re.I | re.S,
+    )
+    headings = list(heading_pattern.finditer(html))
+    episode_match = next(
+        (
+            heading
+            for heading in headings
+            if "episode release schedule"
+            in re.sub(r"<[^>]+>", " ", heading.group()).casefold()
+        ),
+        None,
+    )
+    gallery_match = gallery_pattern.search(html)
+
+    if episode_match and gallery_match and episode_match.start() > gallery_match.start():
+        following_heading = next(
+            (heading for heading in headings if heading.start() > episode_match.start()),
+            None,
+        )
+        section_end = (
+            following_heading.start()
+            if following_heading
+            else len(html)
+        )
+        gallery_section = html[gallery_match.start():episode_match.start()]
+        episode_section = html[episode_match.start():section_end]
+        html = (
+            html[:gallery_match.start()]
+            + episode_section
+            + gallery_section
+            + html[section_end:]
+        )
+
+    if start not in html or end not in html:
+        html = html.replace(start, "").replace(end, "")
+        episode_match = next(
+            (
+                heading
+                for heading in heading_pattern.finditer(html)
+                if "episode release schedule"
+                in re.sub(r"<[^>]+>", " ", heading.group()).casefold()
+            ),
+            None,
+        )
+        tracker = start + end
+
+        if episode_match:
+            html = (
+                html[:episode_match.end()]
+                + tracker
+                + html[episode_match.end():]
+            )
+        else:
+            gallery_match = gallery_pattern.search(html)
+            section = "<h2>📅 Episode Release Schedule</h2>" + tracker
+            if gallery_match:
+                html = html[:gallery_match.start()] + section + html[gallery_match.start():]
+            else:
+                html += section
+
+    return html
+
+
 def update_episode_block(html, anime):
     start = "<!-- ADW:EPISODE_TRACKER_START -->"
     end = "<!-- ADW:EPISODE_TRACKER_END -->"
@@ -162,26 +253,94 @@ def update_episode_block(html, anime):
     if start not in html or end not in html:
         return html
 
+    html = ensure_episode_tracker(html)
+
+    match = re.search(
+        re.escape(start) + r"(.*?)" + re.escape(end),
+        html,
+        re.S,
+    )
+    existing_block = match.group(1) if match else ""
+
+    rows = {}
+    for row_html in re.findall(
+        r"<tr\b[^>]*>(.*?)</tr>",
+        existing_block,
+        re.I | re.S,
+    ):
+        cells = re.findall(
+            r"<t[dh]\b[^>]*>(.*?)</t[dh]>",
+            row_html,
+            re.I | re.S,
+        )
+        if len(cells) < 3:
+            continue
+
+        plain_cells = [
+            re.sub(r"<[^>]+>", " ", cell).strip()
+            for cell in cells[:3]
+        ]
+        episode_match = re.search(r"\d+", plain_cells[0])
+        if episode_match:
+            rows[int(episode_match.group())] = (
+                plain_cells[1],
+                plain_cells[2],
+            )
+
     episode = anime.get("next_episode") or {}
     status = anime.get("status")
+    next_number = episode.get("episode")
 
-    if status == "RELEASING" and episode:
-        body = (
-            "<p><b>Next episode:</b> "
-            f"Episode {episode.get('episode', 'TBA')}."
-            "</p>"
-        )
+    try:
+        next_number = int(next_number) if next_number is not None else None
+    except (TypeError, ValueError):
+        next_number = None
+
+    if status == "RELEASING" and next_number:
+        for number, (release_date, _) in list(rows.items()):
+            if number < next_number:
+                rows[number] = (release_date, "Released")
+
+        airing_at = episode.get("airingAt")
+        try:
+            release_date = datetime.fromtimestamp(
+                int(airing_at),
+                tz=timezone.utc,
+            ).strftime("%B %d, %Y")
+        except (TypeError, ValueError, OSError):
+            release_date = "TBA"
+
+        rows[next_number] = (release_date, "Upcoming")
     elif status == "FINISHED":
-        total = anime.get("episodes") or "TBA"
-        body = (
-            "<p><b>Status:</b> Completed / Finished. "
-            f"Listed episode count: {total}.</p>"
-        )
-    else:
-        body = (
-            "<p><b>Status:</b> Upcoming. "
-            "Release schedule has not started.</p>"
-        )
+        total = anime.get("episodes")
+        try:
+            total = int(total) if total is not None else None
+        except (TypeError, ValueError):
+            total = None
+
+        for number, (release_date, _) in list(rows.items()):
+            rows[number] = (release_date, "Released")
+        if total:
+            rows.setdefault(total, ("TBA", "Released"))
+
+    if not rows:
+        rows[0] = ("TBA", "Not announced")
+
+    table_rows = "".join(
+        "<tr>"
+        f"<td>Episode {number if number else 'TBA'}</td>"
+        f"<td>{escape(release_date)}</td>"
+        f"<td>{escape(episode_status)}</td>"
+        "</tr>"
+        for number, (release_date, episode_status) in sorted(rows.items())
+    )
+    body = (
+        '<table border="1" cellpadding="8" cellspacing="0" '
+        'style="border-collapse:collapse;width:100%">'
+        "<thead><tr><th>Episode</th><th>Release Date (UTC)</th>"
+        "<th>Status</th></tr></thead>"
+        f"<tbody>{table_rows}</tbody></table>"
+    )
 
     pattern = re.escape(start) + r".*?" + re.escape(end)
     replacement = start + body + end
@@ -193,6 +352,69 @@ def update_episode_block(html, anime):
         count=1,
         flags=re.S,
     )
+
+
+def format_section_breaks(content):
+    heading_pattern = re.compile(
+        r"(?:(?:<p>\s*<!--more-->\s*</p>\s*)+)?"
+        r"(<h2\b[^>]*>.*?</h2>)",
+        re.I | re.S,
+    )
+
+    def add_break(match):
+        heading = match.group(1)
+        heading_text = re.sub(r"<[^>]+>", " ", heading).strip().casefold()
+        if "anime overview" in heading_text:
+            return heading
+        return "<p><!--more--></p>" + heading
+
+    return heading_pattern.sub(add_break, content)
+
+
+def _slugify(value):
+    return re.sub(r"[^a-z0-9]+", "-", (value or "").lower()).strip("-")
+
+
+def add_seo_details(article, anime):
+    title = article.get("title") or anime.get("title") or "Anime"
+    slug = _slugify(title) or "anime"
+    labels = article.get("labels") or []
+    labels_text = ", ".join(str(label) for label in labels)
+    description = article.get("search_description") or ""
+
+    gallery_items = [
+        ("anime poster", "anime-poster"),
+        ("character visual", "character-visual"),
+        ("main characters", "main-characters"),
+        ("promotional artwork", "promotional-artwork"),
+        ("trailer screenshot", "trailer-screenshot"),
+    ]
+    gallery_alt_text = " | ".join(
+        f"{title} {description} ({slug}-{filename}.jpg)"
+        for description, filename in gallery_items
+    )
+
+    details = (
+        '<div class="adw-seo-details">'
+        "<h2>🔎 SEO Details</h2>"
+        "<p>Copy these into Blogger post settings, then delete this "
+        "whole box before publishing.</p>"
+        f"<p><strong>SEO Title:</strong> {escape(title)}</p>"
+        f"<p><strong>Custom Permalink:</strong> {escape(slug)}</p>"
+        f"<p><strong>Search Description:</strong> "
+        f"{escape(description)}</p>"
+        f"<p><strong>Labels (already added):</strong> "
+        f"{escape(labels_text)}</p>"
+        "<p><strong>Suggested Internal Links:</strong> previous season, "
+        "sequel, similar-genre anime, recommendation lists</p>"
+        f"<p><strong>Featured Image Alt Text:</strong> "
+        f"{escape(title)} anime thumbnail</p>"
+        f"<p><strong>Gallery Alt Text / Filenames:</strong> "
+        f"{escape(gallery_alt_text)}</p>"
+        "</div>"
+    )
+
+    return format_section_breaks(article.get("content", "") + details)
 
 
 def build_anime_data(anime):
@@ -221,6 +443,11 @@ def build_anime_data(anime):
         "anilist_id": anime["id"],
         "title": title,
         "titles": titles,
+        "cover_image": (
+            (anime.get("coverImage") or {}).get("extraLarge")
+            or (anime.get("coverImage") or {}).get("large")
+            or ""
+        ),
         "status": anime_status(anime),
         "format": anime.get("format"),
         "season": season,
@@ -307,7 +534,11 @@ def run():
             draft_candidates_seen.add(key)
 
             matches = index.get(key, [])
-            new_labels = labels_for(status, anime_data.get("format"))
+            new_labels = labels_for(
+                status,
+                anime_data.get("format"),
+                anime_data,
+            )
 
             # Existing Blogger post(s).
             if matches:
@@ -371,6 +602,19 @@ def run():
                                 )
                                 continue
 
+                        article["labels"] = labels_for(
+                            status,
+                            anime_data.get("format"),
+                            anime_data,
+                            article.get("labels"),
+                        )
+                        article["content"] = update_episode_block(
+                            ensure_episode_tracker(
+                                article.get("content", "")
+                            ),
+                            anime_data,
+                        )
+                        article["content"] = add_seo_details(article, anime_data)
                         update_post(
                             api,
                             post["id"],
@@ -417,6 +661,18 @@ def run():
                     processed += 1
                     continue
 
+            article["labels"] = labels_for(
+                status,
+                anime_data.get("format"),
+                anime_data,
+                article.get("labels"),
+            )
+            article["content"] = update_episode_block(
+                ensure_episode_tracker(article.get("content", "")),
+                anime_data,
+            )
+            article["content"] = add_seo_details(article, anime_data)
+
             thumb_path = f"output/thumbnails/{anime_id}.jpg"
             make_thumbnail(
                 title,
@@ -424,6 +680,7 @@ def run():
                 anime_data["season"],
                 anime_data["studio"],
                 thumb_path,
+                anime_data.get("cover_image", ""),
             )
 
             content = article["content"]
@@ -454,7 +711,8 @@ def run():
                     '<div class="separator">'
                     f'<img src="{thumb_url}" '
                     f'alt="{safe_title} anime thumbnail" '
-                    'width="1200" />'
+                    'width="1200" height="630" '
+                    'style="max-width:100%;height:auto" />'
                     '</div>'
                 )
                 content = image_html + content
