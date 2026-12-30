@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 from html import escape, unescape
 from pathlib import Path
 
+from googleapiclient.errors import HttpError
+
 from . import config
 from .blogger import (
     service,
@@ -544,6 +546,7 @@ def _overview_html(anime, existing_overview=""):
 
 
 def format_article_sections(content, anime):
+    content = (content or "").replace("<!--more-->", "")
     content = re.sub(
         r'<div\b[^>]*class=["\'][^"\']*adw-seo-details[^"\']*["\'][^>]*>.*?</div>',
         "",
@@ -900,6 +903,7 @@ def run():
     drafts_updated = 0
     draft_candidates_seen = set()
     gemini_limit_reached = False
+    draft_creation_blocked = False
 
     for anime in anime_list:
             anime_data = build_anime_data(anime)
@@ -944,14 +948,22 @@ def run():
                             old_labels,
                             new_labels,
                         ):
-                            update_post(
-                                api,
-                                post["id"],
-                                post.get("title", title),
-                                updated_html,
-                                new_labels,
-                                False,
-                            )
+                            try:
+                                update_post(
+                                    api,
+                                    post["id"],
+                                    post.get("title", title),
+                                    updated_html,
+                                    new_labels,
+                                    False,
+                                )
+                            except HttpError as error:
+                                print(
+                                    "[BLOGGER] Live post update failed:",
+                                    post.get("title", title),
+                                    "HTTP",
+                                    error.resp.status,
+                                )
                         continue
 
                     # Do not treat scheduled posts as drafts.
@@ -1029,14 +1041,23 @@ def run():
                             thumb_url,
                         )
                         article["content"] = add_seo_details(article, anime_data)
-                        update_post(
-                            api,
-                            post["id"],
-                            article["title"],
-                            article["content"],
-                            article.get("labels", new_labels),
-                            True,
-                        )
+                        try:
+                            update_post(
+                                api,
+                                post["id"],
+                                article["title"],
+                                article["content"],
+                                article.get("labels", new_labels),
+                                True,
+                            )
+                        except HttpError as error:
+                            print(
+                                "[BLOGGER] Draft migration failed:",
+                                title,
+                                "HTTP",
+                                error.resp.status,
+                            )
+                            continue
                         drafts_updated += 1
 
                         # update_post returns None in DRY_RUN mode.
@@ -1056,6 +1077,10 @@ def run():
                     "Per-run draft limit reached. "
                     "Remaining new drafts will be checked next run."
                 )
+                processed += 1
+                continue
+
+            if draft_creation_blocked:
                 processed += 1
                 continue
 
@@ -1109,12 +1134,24 @@ def run():
                 get_thumbnail_url(anime_data, state),
             )
 
-            create_post(
-                api,
-                article["title"],
-                content,
-                article.get("labels", new_labels),
-            )
+            try:
+                create_post(
+                    api,
+                    article["title"],
+                    content,
+                    article.get("labels", new_labels),
+                )
+            except HttpError as error:
+                draft_creation_blocked = True
+                print(
+                    "[BLOGGER] Draft creation failed; keeping generated "
+                    "article cached:",
+                    title,
+                    "HTTP",
+                    error.resp.status,
+                )
+                processed += 1
+                continue
 
             drafts_created += 1
             processed += 1

@@ -172,7 +172,8 @@ class AutomationFormatTests(unittest.TestCase):
         }
         source = (
             "<h2>Anime Overview</h2><p>A useful overview.</p>"
-            "<h2>Introduction</h2><p>Intro content.</p>"
+            "<p><!--more--></p><h2>Introduction</h2>"
+            "<p>Intro content with an stray marker <!--more-->.</p>"
             "<h2>Where to Watch</h2><p>Streaming info.</p>"
         )
 
@@ -200,6 +201,7 @@ class AutomationFormatTests(unittest.TestCase):
         for value in ("Sample Creator", "Sample Studio", "April 2025", "12 Episodes"):
             self.assertIn(value, result)
         self.assertNotIn("<ul>", result.split("Introduction")[0])
+        self.assertEqual(result.count("<!--more-->"), 1)
         self.assertLess(
             result.index("Episode Release Schedule"),
             result.index("Screenshot / Visual Gallery"),
