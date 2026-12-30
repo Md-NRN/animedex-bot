@@ -1,0 +1,30 @@
+import unittest
+from unittest.mock import Mock, patch
+
+from src import anilist
+
+
+class AniListTests(unittest.TestCase):
+    @patch("src.anilist.requests.post")
+    def test_upcoming_query_fetches_future_not_yet_released_anime(self, post):
+        response = Mock()
+        response.json.return_value = {
+            "data": {
+                "Page": {
+                    "pageInfo": {"hasNextPage": False},
+                    "media": [{"id": 123, "status": "NOT_YET_RELEASED"}],
+                }
+            }
+        }
+        post.return_value = response
+
+        result = anilist.fetch_upcoming(max_pages=1)
+
+        self.assertEqual(result[0]["id"], 123)
+        payload = post.call_args.kwargs["json"]
+        self.assertIn("status: NOT_YET_RELEASED", payload["query"])
+        self.assertIn("sort: START_DATE", payload["query"])
+
+
+if __name__ == "__main__":
+    unittest.main()

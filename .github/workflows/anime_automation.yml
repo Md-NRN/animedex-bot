@@ -49,11 +49,12 @@ jobs:
           CLOUDINARY_UPLOAD_PRESET: ${{ vars.CLOUDINARY_UPLOAD_PRESET }}
 
           DRY_RUN: "false"
-          AUTO_UPDATE_LIVE_POSTS: "false"
+          AUTO_UPDATE_LIVE_POSTS: "true"
           AUTO_FILL_OLD_DRAFTS: "true"
 
           MAX_DRAFTS_PER_RUN: "1"
           MAX_DRAFT_UPDATES_PER_RUN: "1"
+          MAX_UPCOMING_CHANGES_PER_RUN: "20"
           MAX_GEMINI_REQUESTS_24H: "15"
 
         run: python main.py

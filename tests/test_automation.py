@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 from src.automation import (
     add_seo_details,
@@ -9,6 +10,7 @@ from src.automation import (
     find_matching_posts,
     labels_for,
     needs_article_migration,
+    should_update_live_post,
     thumbnail_cache_key,
     update_episode_block,
 )
@@ -55,6 +57,7 @@ class AutomationFormatTests(unittest.TestCase):
         self.assertIn("<td>Episode 11</td><td>October 1, 2026</td><td>Released</td>", result)
         self.assertIn("<td>Episode 12</td>", result)
         self.assertIn("<td>Upcoming</td>", result)
+        self.assertIn("<td>Episode 1</td>", result)
 
     def test_episode_tracker_is_added_before_gallery_when_missing(self):
         result = ensure_episode_tracker(
@@ -104,6 +107,25 @@ class AutomationFormatTests(unittest.TestCase):
         self.assertIn("Completed", labels)
         self.assertIn("Sample Anime", labels)
         self.assertIn("サンプル", labels)
+
+    def test_live_labels_update_even_if_full_tracker_updates_are_disabled(self):
+        with patch("src.automation.config.AUTO_UPDATE_LIVE_POSTS", False):
+            self.assertTrue(
+                should_update_live_post(
+                    "<p>Existing tracker</p>",
+                    "<p>Existing tracker</p>",
+                    ["Anime", "Ongoing"],
+                    ["Anime", "Completed"],
+                )
+            )
+            self.assertFalse(
+                should_update_live_post(
+                    "<p>Existing tracker</p>",
+                    "<p>Existing tracker</p>",
+                    ["Anime", "Ongoing"],
+                    ["Anime", "Ongoing"],
+                )
+            )
 
     def test_seo_details_include_settings_values_and_gallery_alt_text(self):
         article = {
@@ -177,6 +199,7 @@ class AutomationFormatTests(unittest.TestCase):
 
         for value in ("Sample Creator", "Sample Studio", "April 2025", "12 Episodes"):
             self.assertIn(value, result)
+        self.assertNotIn("<ul>", result.split("Introduction")[0])
         self.assertLess(
             result.index("Episode Release Schedule"),
             result.index("Screenshot / Visual Gallery"),
@@ -237,6 +260,16 @@ class AutomationFormatTests(unittest.TestCase):
                 "<hr><h2>Introduction</h2><p>Story</p>"
             )
         )
+
+    def test_episode_before_overview_triggers_format_migration(self):
+        broken = (
+            '<div class="adw-featured-image"><img src="cover.jpg" /></div>'
+            "<h2>Episode Release Schedule</h2><p><!--more--></p>"
+            "<h2>Anime Overview</h2><hr />"
+            '<div class="adw-seo-details"><h2>SEO Details</h2></div>'
+        )
+
+        self.assertTrue(needs_article_migration(broken))
 
     def test_formatted_article_uses_one_blogger_jump_break(self):
         article = {

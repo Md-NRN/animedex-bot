@@ -67,7 +67,11 @@ def _make_record(anime):
         "title": title,
         "japaneseTitle": titles.get("native") or "",
         "alternativeTitle": alternative,
-        "poster": "",
+        "poster": (
+            (anime.get("coverImage") or {}).get("extraLarge")
+            or (anime.get("coverImage") or {}).get("large")
+            or ""
+        ),
         "banner": "",
         "releaseDate": _date_value(start),
         "releaseMonth": release_month,
@@ -127,6 +131,17 @@ def sync_upcoming(anime_list, state, save_state):
         if anilist_id:
             records_by_anilist_id[anilist_id] = record
 
+    anime_status_counts = {}
+    for anime in anime_list:
+        status = anime.get("status") or "UNKNOWN"
+        anime_status_counts[status] = anime_status_counts.get(status, 0) + 1
+    print(
+        "[UPCOMING] Sync candidates by AniList status:",
+        anime_status_counts,
+        "| active panel records:",
+        len(active_records),
+    )
+
     actions_needed = []
 
     for anime in anime_list:
@@ -146,7 +161,6 @@ def sync_upcoming(anime_list, state, save_state):
         else:
             current_record = None
 
-        # Only add not-yet-released anime.
         if current_record is None:
             if ani_status != "NOT_YET_RELEASED":
                 continue
@@ -187,8 +201,20 @@ def sync_upcoming(anime_list, state, save_state):
 
     if not actions_needed:
         save_state(state)
-        print("[UPCOMING] No Sheet changes required.")
+        print(
+            "[UPCOMING] No Sheet changes required. "
+            "No new not-yet-released anime in these candidates."
+        )
         return
+
+    change_limit = config.MAX_UPCOMING_CHANGES_PER_RUN
+    deferred_count = max(0, len(actions_needed) - change_limit)
+    actions_needed = actions_needed[:change_limit]
+    if deferred_count:
+        print(
+            f"[UPCOMING] Deferring {deferred_count} changes "
+            f"to later runs (limit {change_limit})."
+        )
 
     if config.DRY_RUN:
         for action, anilist_id, record in actions_needed:

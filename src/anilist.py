@@ -67,19 +67,30 @@ query ($page:Int,$perPage:Int) {
 }
 """
 
+UPCOMING_QUERY = (
+    QUERY
+    .replace("sort: UPDATED_AT_DESC", "sort: START_DATE")
+    .replace(
+        "status_in: [NOT_YET_RELEASED, RELEASING, FINISHED]",
+        "status: NOT_YET_RELEASED",
+    )
+)
 
-def fetch_recent(page=1, per_page=50, max_pages=3):
+
+def _fetch_pages(query, page, per_page, max_pages, extra_variables=None):
     all_anime = []
 
     for current_page in range(page, page + max_pages):
+        variables = {
+            "page": current_page,
+            "perPage": per_page,
+        }
+        variables.update(extra_variables or {})
         response = requests.post(
             config.ANILIST_API_URL,
             json={
-                "query": QUERY,
-                "variables": {
-                    "page": current_page,
-                    "perPage": per_page
-                }
+                "query": query,
+                "variables": variables,
             },
             timeout=45
         )
@@ -107,9 +118,27 @@ def fetch_recent(page=1, per_page=50, max_pages=3):
         if not page_info.get("hasNextPage", False):
             break
 
+    return all_anime
+
+
+def fetch_recent(page=1, per_page=50, max_pages=3):
+    anime = _fetch_pages(QUERY, page, per_page, max_pages)
     print(
-        f"[ANILIST] Retrieved {len(all_anime)} anime "
+        f"[ANILIST] Retrieved {len(anime)} recently updated anime "
         f"from up to {max_pages} pages."
     )
+    return anime
 
-    return all_anime
+
+def fetch_upcoming(page=1, per_page=50, max_pages=3):
+    anime = _fetch_pages(
+        UPCOMING_QUERY,
+        page,
+        per_page,
+        max_pages,
+    )
+    print(
+        f"[ANILIST] Retrieved {len(anime)} future-release anime "
+        f"from up to {max_pages} pages."
+    )
+    return anime

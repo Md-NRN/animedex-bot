@@ -12,7 +12,7 @@ from .blogger import (
     update_post,
     create_post,
 )
-from .anilist import fetch_recent
+from .anilist import fetch_recent, fetch_upcoming
 from .writer import (
     generate_article,
     GeminiQuotaError,
@@ -61,6 +61,14 @@ def labels_for(status, anime_format=None, anime=None, extra_labels=None):
             labels.append(label[:100])
 
     return labels
+
+
+def should_update_live_post(old_html, new_html, old_labels, new_labels):
+    labels_changed = sorted(old_labels) != sorted(new_labels)
+    return (
+        (config.AUTO_UPDATE_LIVE_POSTS or labels_changed)
+        and (new_html != old_html or labels_changed)
+    )
 
 
 def anime_status(anime):
@@ -187,8 +195,12 @@ def needs_article_migration(html):
     heading_pattern = re.compile(r"<h2\b[^>]*>.*?</h2>", re.I | re.S)
     headings = list(heading_pattern.finditer(html))
     section_count = 0
+    heading_keys = []
     for heading in headings:
-        if "anime overview" in _heading_text(heading.group()):
+        key = _section_key(heading.group())
+        if key:
+            heading_keys.append(key)
+        if key == "overview":
             continue
         section_count += 1
         prefix = html[:heading.start()].rstrip()
@@ -199,7 +211,15 @@ def needs_article_migration(html):
         if not has_break:
             return True
 
-    return html.count("<!--more-->") != 1
+    expected_order = [
+        key
+        for key in ("overview", *(key for key, _ in REQUIRED_SECTIONS))
+        if key in heading_keys
+    ]
+    return (
+        html.count("<!--more-->") != 1
+        or heading_keys != expected_order
+    )
 
 
 def ensure_episode_tracker(html):
@@ -322,6 +342,9 @@ def update_episode_block(html, anime):
         next_number = None
 
     if status == "RELEASING" and next_number:
+        for number in range(1, next_number):
+            rows.setdefault(number, ("TBA", "Released"))
+
         for number, (release_date, _) in list(rows.items()):
             if number < next_number:
                 rows[number] = (release_date, "Released")
@@ -343,6 +366,9 @@ def update_episode_block(html, anime):
         except (TypeError, ValueError):
             total = None
 
+        if total:
+            for number in range(1, total + 1):
+                rows.setdefault(number, ("TBA", "Released"))
         for number, (release_date, _) in list(rows.items()):
             rows[number] = (release_date, "Released")
         if total:
@@ -431,6 +457,8 @@ def _section_key(heading):
     text = _heading_text(heading)
     if "anime overview" in text:
         return "overview"
+    if "future" in text or "upcoming" in text or "next season" in text:
+        return "future"
     if "episode" in text or "schedule" in text:
         return "episodes"
     if "screenshot" in text or "visual gallery" in text or "visual showcase" in text:
@@ -439,8 +467,6 @@ def _section_key(heading):
         return "dub"
     if "streaming" in text or "where to watch" in text:
         return "streaming"
-    if "future" in text or "upcoming" in text or "next season" in text:
-        return "future"
     if "fan reaction" in text or "commentary" in text:
         return "reaction"
     if "rating" in text or "review" in text or "popularity" in text:
@@ -503,7 +529,8 @@ def _overview_html(anime, existing_overview=""):
         f"<tr><th>{escape(label)}</th><td>{escape(str(value))}</td></tr>"
         for label, value in fields
     )
-    lead = re.sub(r"<table\b[^>]*>.*?</table>", "", existing_overview, flags=re.I | re.S)
+    lead = re.sub(r"<(?:ul|ol)\b[^>]*>.*?</(?:ul|ol)>", "", existing_overview, flags=re.I | re.S)
+    lead = re.sub(r"<table\b[^>]*>.*?</table>", "", lead, flags=re.I | re.S)
     if not lead.strip():
         lead = (
             f"<p><strong>{escape(anime.get('title') or 'Anime')}</strong> "
@@ -838,9 +865,27 @@ def run():
         add_post_to_index(index, post)
 
     anime_list = fetch_recent()
+    try:
+        upcoming_list = fetch_upcoming()
+    except Exception as error:
+        print(
+            "[ANILIST] Upcoming query failed; using recent records only:",
+            error,
+        )
+        upcoming_list = []
+    anime_by_id = {
+        str(anime.get("id")): anime
+        for anime in anime_list + upcoming_list
+        if anime.get("id")
+    }
+    sync_anime = list(anime_by_id.values())
 
     try:
-        sync_upcoming(anime_list, state, save_state)
+        sync_upcoming(
+            sync_anime,
+            state,
+            save_state,
+        )
     except Exception as error:
         print(
             "[UPCOMING] Sync failed. "
@@ -854,16 +899,9 @@ def run():
     drafts_created = 0
     drafts_updated = 0
     draft_candidates_seen = set()
+    gemini_limit_reached = False
 
-    try:
-        for anime in anime_list:
-            if drafts_updated >= config.MAX_DRAFT_UPDATES_PER_RUN:
-                print(
-                    "Per-run draft update limit reached. "
-                    "Remaining drafts will be checked next run."
-                )
-                break
-
+    for anime in anime_list:
             anime_data = build_anime_data(anime)
 
             anime_id = str(anime_data["anilist_id"])
@@ -888,8 +926,6 @@ def run():
             # Existing Blogger post(s).
             if matches:
                 for post in matches:
-                    if drafts_updated >= config.MAX_DRAFT_UPDATES_PER_RUN:
-                        break
                     post_status = (post.get("status") or "").upper()
                     post_id = str(post.get("id", ""))
                     html = post.get("content", "") or ""
@@ -902,12 +938,11 @@ def run():
                         updated_html = update_episode_block(html, anime_data)
                         old_labels = post.get("labels", []) or []
 
-                        if (
-                            config.AUTO_UPDATE_LIVE_POSTS
-                            and (
-                                updated_html != html
-                                or sorted(old_labels) != sorted(new_labels)
-                            )
+                        if should_update_live_post(
+                            html,
+                            updated_html,
+                            old_labels,
+                            new_labels,
                         ):
                             update_post(
                                 api,
@@ -926,6 +961,7 @@ def run():
                     # Enrich a draft only once after a successful real update.
                     if (
                         config.AUTO_FILL_OLD_DRAFTS
+                        and drafts_updated < config.MAX_DRAFT_UPDATES_PER_RUN
                         and (
                             has_missing_info(html)
                             or needs_article_migration(html)
@@ -936,6 +972,19 @@ def run():
                         article = state["pending_articles"].get(pending_key)
 
                         if article is None:
+                            article = state["pending_articles"].get(
+                                "new:" + anime_id
+                            )
+
+                        if article is None and gemini_limit_reached:
+                            print(
+                                "[GEMINI] Skipping draft migration after "
+                                "the request limit was reached:",
+                                title,
+                            )
+                            continue
+
+                        if article is None:
                             try:
                                 article = generate_with_checkpoint(
                                     state,
@@ -944,6 +993,14 @@ def run():
                                 )
                                 state["pending_articles"][pending_key] = article
                                 save_state(state)
+                            except DailyRequestLimitReached as error:
+                                gemini_limit_reached = True
+                                print("[GEMINI] Skipping draft migration:", error)
+                                continue
+                            except GeminiQuotaError as error:
+                                gemini_limit_reached = True
+                                print("[GEMINI] Skipping draft migration:", error)
+                                continue
                             except GeminiTransientError as error:
                                 print(
                                     "[GEMINI] Skipping draft enrichment:",
@@ -997,12 +1054,17 @@ def run():
             if drafts_created >= config.MAX_DRAFTS_PER_RUN:
                 print(
                     "Per-run draft limit reached. "
-                    "Remaining anime will be checked next run."
+                    "Remaining new drafts will be checked next run."
                 )
-                break
+                processed += 1
+                continue
 
             pending_key = "new:" + anime_id
             article = state["pending_articles"].get(pending_key)
+
+            if article is None and gemini_limit_reached:
+                processed += 1
+                continue
 
             if article is None:
                 try:
@@ -1010,6 +1072,16 @@ def run():
                     # Save generated content before attempting Blogger insertion.
                     state["pending_articles"][pending_key] = article
                     save_state(state)
+                except DailyRequestLimitReached as error:
+                    gemini_limit_reached = True
+                    print("[GEMINI] Skipping new draft:", title, "-", error)
+                    processed += 1
+                    continue
+                except GeminiQuotaError as error:
+                    gemini_limit_reached = True
+                    print("[GEMINI] Skipping new draft:", title, "-", error)
+                    processed += 1
+                    continue
                 except GeminiTransientError as error:
                     print(
                         "[GEMINI] Skipping new draft:",
@@ -1052,24 +1124,17 @@ def run():
                 state["pending_articles"].pop(pending_key, None)
                 save_state(state)
 
-        print(
-            f"Processed {processed} anime candidates. "
-            f"New draft candidates: {drafts_created}. "
-            f"Existing drafts updated: {drafts_updated}."
-        )
+    print(
+        f"Processed {processed} anime candidates. "
+        f"New draft candidates: {drafts_created}. "
+        f"Existing drafts updated: {drafts_updated}."
+    )
 
-    except DailyRequestLimitReached as error:
-        print("SAFE STOP:", error)
-
-    except GeminiQuotaError as error:
-        print("GEMINI QUOTA STOP:", error)
-
-    finally:
-        save_state(state)
-        recent = recent_request_timestamps(state)
-        print(
-            "Gemini requests in rolling 24 hours:",
-            len(recent),
-            "/",
-            config.MAX_GEMINI_REQUESTS_24H,
-        )
+    save_state(state)
+    recent = recent_request_timestamps(state)
+    print(
+        "Gemini requests in rolling 24 hours:",
+        len(recent),
+        "/",
+        config.MAX_GEMINI_REQUESTS_24H,
+    )
