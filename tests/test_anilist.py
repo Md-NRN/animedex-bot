@@ -25,6 +25,26 @@ class AniListTests(unittest.TestCase):
         self.assertIn("status: NOT_YET_RELEASED", payload["query"])
         self.assertIn("sort: START_DATE", payload["query"])
 
+    @patch("src.anilist.requests.post")
+    def test_ongoing_query_fetches_releasing_anime(self, post):
+        response = Mock()
+        response.json.return_value = {
+            "data": {
+                "Page": {
+                    "pageInfo": {"hasNextPage": False},
+                    "media": [{"id": 456, "status": "RELEASING"}],
+                }
+            }
+        }
+        post.return_value = response
+
+        result = anilist.fetch_ongoing(max_pages=1)
+
+        self.assertEqual(result[0]["id"], 456)
+        payload = post.call_args.kwargs["json"]
+        self.assertIn("status: RELEASING", payload["query"])
+        self.assertIn("sort: START_DATE_DESC", payload["query"])
+
 
 if __name__ == "__main__":
     unittest.main()

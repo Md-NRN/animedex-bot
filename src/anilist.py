@@ -76,6 +76,15 @@ UPCOMING_QUERY = (
     )
 )
 
+ONGOING_QUERY = (
+    QUERY
+    .replace("sort: UPDATED_AT_DESC", "sort: START_DATE_DESC")
+    .replace(
+        "status_in: [NOT_YET_RELEASED, RELEASING, FINISHED]",
+        "status: RELEASING",
+    )
+)
+
 
 def _fetch_pages(query, page, per_page, max_pages, extra_variables=None):
     all_anime = []
@@ -139,6 +148,15 @@ def fetch_upcoming(page=1, per_page=50, max_pages=3):
     )
     print(
         f"[ANILIST] Retrieved {len(anime)} future-release anime "
+        f"from up to {max_pages} pages."
+    )
+    return anime
+
+
+def fetch_ongoing(page=1, per_page=50, max_pages=3):
+    anime = _fetch_pages(ONGOING_QUERY, page, per_page, max_pages)
+    print(
+        f"[ANILIST] Retrieved {len(anime)} currently airing anime "
         f"from up to {max_pages} pages."
     )
     return anime

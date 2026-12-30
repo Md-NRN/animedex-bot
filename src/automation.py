@@ -14,7 +14,7 @@ from .blogger import (
     update_post,
     create_post,
 )
-from .anilist import fetch_recent, fetch_upcoming
+from .anilist import fetch_recent, fetch_upcoming, fetch_ongoing
 from .writer import (
     generate_article,
     GeminiQuotaError,
@@ -876,9 +876,22 @@ def run():
             error,
         )
         upcoming_list = []
+    try:
+        ongoing_list = fetch_ongoing()
+    except Exception as error:
+        print(
+            "[ANILIST] Ongoing query failed; using recent records only:",
+            error,
+        )
+        ongoing_list = []
+    recent_ids = {
+        str(anime.get("id"))
+        for anime in anime_list
+        if anime.get("id")
+    }
     anime_by_id = {
         str(anime.get("id")): anime
-        for anime in anime_list + upcoming_list
+        for anime in anime_list + upcoming_list + ongoing_list
         if anime.get("id")
     }
     sync_anime = list(anime_by_id.values())
@@ -905,7 +918,7 @@ def run():
     gemini_limit_reached = False
     draft_creation_blocked = False
 
-    for anime in anime_list:
+    for anime in anime_list + ongoing_list:
             anime_data = build_anime_data(anime)
 
             anime_id = str(anime_data["anilist_id"])
@@ -1068,6 +1081,10 @@ def run():
                                 state["enriched_draft_ids"].append(post_id)
                             save_state(state)
 
+                processed += 1
+                continue
+
+            if anime_id not in recent_ids:
                 processed += 1
                 continue
 
