@@ -29,6 +29,9 @@ query ($page:Int,$perPage:Int) {
       season
       seasonYear
       episodes
+      duration
+      source
+      isAdult
       description(asHtml:false)
       startDate {
         year
@@ -62,6 +65,10 @@ query ($page:Int,$perPage:Int) {
       }
       genres
       siteUrl
+      trailer {
+        id
+        site
+      }
     }
   }
 }
@@ -82,6 +89,22 @@ ONGOING_QUERY = (
     .replace(
         "status_in: [NOT_YET_RELEASED, RELEASING, FINISHED]",
         "status: RELEASING",
+    )
+)
+
+BY_IDS_QUERY = (
+    QUERY
+    .replace(
+        "query ($page:Int,$perPage:Int)",
+        "query ($ids:[Int])",
+    )
+    .replace(
+        "Page(page:$page, perPage:$perPage)",
+        "Page(perPage:50)",
+    )
+    .replace(
+        "sort: UPDATED_AT_DESC,\n      status_in: [NOT_YET_RELEASED, RELEASING, FINISHED]",
+        "id_in: $ids",
     )
 )
 
@@ -159,4 +182,33 @@ def fetch_ongoing(page=1, per_page=50, max_pages=3):
         f"[ANILIST] Retrieved {len(anime)} currently airing anime "
         f"from up to {max_pages} pages."
     )
+    return anime
+
+
+def fetch_by_ids(anime_ids):
+    anime = []
+    ids = [int(anime_id) for anime_id in anime_ids if str(anime_id).isdigit()]
+
+    for offset in range(0, len(ids), 50):
+        response = requests.post(
+            config.ANILIST_API_URL,
+            json={
+                "query": BY_IDS_QUERY,
+                "variables": {"ids": ids[offset:offset + 50]},
+            },
+            timeout=45,
+        )
+        response.raise_for_status()
+        result = response.json()
+
+        if result.get("errors"):
+            raise RuntimeError(f"AniList API error: {result['errors']}")
+
+        page_data = result.get("data", {}).get("Page")
+        if not page_data:
+            raise RuntimeError("AniList returned an invalid response.")
+
+        anime.extend(page_data.get("media", []))
+
+    print(f"[ANILIST] Refreshed details for {len(anime)} saved anime.")
     return anime

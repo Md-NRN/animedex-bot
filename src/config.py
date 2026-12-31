@@ -45,6 +45,9 @@ MAX_DRAFT_UPDATES_PER_RUN = int(
 MAX_UPCOMING_CHANGES_PER_RUN = int(
     get("MAX_UPCOMING_CHANGES_PER_RUN", "20")
 )
+MAX_UPCOMING_UPDATES_PER_RUN = int(
+    get("MAX_UPCOMING_UPDATES_PER_RUN", "100")
+)
 
 # Conservative rolling 24-hour Gemini request cap.
 MAX_GEMINI_REQUESTS_24H = int(
@@ -87,4 +90,8 @@ def validate():
     if MAX_UPCOMING_CHANGES_PER_RUN < 1:
         raise RuntimeError(
             "MAX_UPCOMING_CHANGES_PER_RUN must be at least 1."
+        )
+    if MAX_UPCOMING_UPDATES_PER_RUN < 1:
+        raise RuntimeError(
+            "MAX_UPCOMING_UPDATES_PER_RUN must be at least 1."
         )

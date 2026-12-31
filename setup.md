@@ -44,7 +44,7 @@ The scheduled workflow enriches exact-title matched drafts that are short or con
 The bot downloads the anime cover image from AniList, creates a branded 1200x630 thumbnail locally at `output/thumbnails/<anilist_id>.jpg`, then uploads it to Cloudinary using `CLOUDINARY_CLOUD_NAME` and `CLOUDINARY_UPLOAD_PRESET`. No Google image-search credentials are used. A branded overlay does not change the source image's license; check that each image is appropriate to reuse.
 
 ## Upcoming Admin API
-`src/panel.py` sends `{action, adminKey, ...}` as JSON and reads the active list via the deployed Apps Script. Confirm the deployment's `doPost` contract if sync logs show an API error. The sync adds AniList `NOT_YET_RELEASED` anime (including cover URLs) and changes existing records to Ongoing or Completed as AniList status changes.
+`src/panel.py` sends `{action, adminKey, ...}` as JSON and reads the active list via the deployed Apps Script. Confirm the deployment's `doPost` contract if sync logs show an API error. The sync adds AniList `NOT_YET_RELEASED` anime (including cover URLs), fills unavailable announcement fields with `TBA`, and refreshes saved panel rows by AniList ID so new release dates, seasons, studios, episode counts, and other metadata flow through automatically. Existing rows are refreshed before new rows are added. Optional image/link fields remain blank until a valid URL is available.
 
 ## Known limitations to resolve before production
 - Exact title matching only; season-aware fuzzy matching and duplicate resolution need a confirmed title/season policy.

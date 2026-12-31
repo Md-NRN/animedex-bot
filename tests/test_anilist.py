@@ -45,6 +45,25 @@ class AniListTests(unittest.TestCase):
         self.assertIn("status: RELEASING", payload["query"])
         self.assertIn("sort: START_DATE_DESC", payload["query"])
 
+    @patch("src.anilist.requests.post")
+    def test_fetch_by_ids_loads_saved_anime_details(self, post):
+        response = Mock()
+        response.json.return_value = {
+            "data": {
+                "Page": {
+                    "media": [{"id": 789, "status": "NOT_YET_RELEASED"}],
+                }
+            }
+        }
+        post.return_value = response
+
+        result = anilist.fetch_by_ids(["789"])
+
+        self.assertEqual(result[0]["id"], 789)
+        payload = post.call_args.kwargs["json"]
+        self.assertEqual(payload["variables"]["ids"], [789])
+        self.assertIn("id_in: $ids", payload["query"])
+
 
 if __name__ == "__main__":
     unittest.main()

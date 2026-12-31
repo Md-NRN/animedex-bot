@@ -55,6 +55,7 @@ jobs:
           MAX_DRAFTS_PER_RUN: "1"
           MAX_DRAFT_UPDATES_PER_RUN: "1"
           MAX_UPCOMING_CHANGES_PER_RUN: "20"
+          MAX_UPCOMING_UPDATES_PER_RUN: "100"
           MAX_GEMINI_REQUESTS_24H: "15"
 
         run: python main.py
