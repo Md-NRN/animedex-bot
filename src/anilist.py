@@ -29,6 +29,8 @@ query ($page:Int,$perPage:Int) {
       season
       seasonYear
       episodes
+      averageScore
+      meanScore
       duration
       source
       isAdult
@@ -48,7 +50,7 @@ query ($page:Int,$perPage:Int) {
           name
         }
       }
-      staff(perPage:5, sort:RELEVANCE) {
+      staff(perPage:25, sort:RELEVANCE) {
         edges {
           role
           node {
@@ -68,6 +70,11 @@ query ($page:Int,$perPage:Int) {
       trailer {
         id
         site
+      }
+      externalLinks {
+        site
+        url
+        type
       }
     }
   }
@@ -212,3 +219,132 @@ def fetch_by_ids(anime_ids):
 
     print(f"[ANILIST] Refreshed details for {len(anime)} saved anime.")
     return anime
+
+
+ARTICLE_DETAILS_QUERY = """
+query ($id:Int) {
+  Media(id:$id, type:ANIME) {
+    id
+    title { romaji english native }
+    format
+    status
+    season
+    seasonYear
+    episodes
+    averageScore
+    meanScore
+    source
+    startDate { year month day }
+    endDate { year month day }
+    genres
+    studios(isMain:true) { nodes { name } }
+    staff(perPage:50, sort:RELEVANCE) {
+      edges {
+        role
+        node { name { full } }
+      }
+    }
+    relations {
+      edges {
+        relationType
+        node {
+          id
+          title { romaji english native }
+          format
+          status
+          season
+          seasonYear
+          episodes
+          startDate { year month day }
+          endDate { year month day }
+          studios(isMain:true) { nodes { name } }
+        }
+      }
+    }
+    characters(sort:ROLE, perPage:20) {
+      edges {
+        role
+        node { name { full native } }
+        voiceActors(language:JAPANESE, sort:RELEVANCE) {
+          name { full native }
+        }
+      }
+    }
+    externalLinks { site url type }
+    siteUrl
+  }
+}
+"""
+
+ANILIST_REVIEWS_QUERY = """
+query ($id:Int) {
+  Media(id:$id, type:ANIME) {
+    averageScore
+    meanScore
+    siteUrl
+    reviews(page:1, perPage:5, sort:CREATED_AT_DESC) {
+      pageInfo { total }
+      nodes { rating summary }
+    }
+  }
+}
+"""
+
+
+def fetch_article_details(anime_id):
+    response = requests.post(
+        config.ANILIST_API_URL,
+        json={
+            "query": ARTICLE_DETAILS_QUERY,
+            "variables": {"id": int(anime_id)},
+        },
+        timeout=45,
+    )
+    response.raise_for_status()
+    result = response.json()
+
+    if result.get("errors"):
+        raise RuntimeError(f"AniList API error: {result['errors']}")
+
+    media = result.get("data", {}).get("Media")
+    if not media:
+        raise RuntimeError(f"AniList returned no media for ID {anime_id}.")
+    return media
+
+
+def fetch_review_snapshot(anime_id):
+    response = requests.post(
+        config.ANILIST_API_URL,
+        json={
+            "query": ANILIST_REVIEWS_QUERY,
+            "variables": {"id": int(anime_id)},
+        },
+        timeout=45,
+    )
+    response.raise_for_status()
+    result = response.json()
+
+    if result.get("errors"):
+        raise RuntimeError(f"AniList API error: {result['errors']}")
+
+    media = result.get("data", {}).get("Media")
+    if not media:
+        raise RuntimeError(f"AniList returned no reviews for ID {anime_id}.")
+
+    review_page = media.get("reviews") or {}
+    ratings = [
+        int(review["rating"])
+        for review in review_page.get("nodes", [])
+        if review.get("rating") is not None
+    ]
+    return {
+        "score": media.get("averageScore"),
+        "mean_score": media.get("meanScore"),
+        "review_count": (review_page.get("pageInfo") or {}).get("total"),
+        "sample_count": len(ratings),
+        "sample_average": (
+            round(sum(ratings) / len(ratings), 1)
+            if ratings else None
+        ),
+        "url": media.get("siteUrl") or f"https://anilist.co/anime/{anime_id}",
+    }

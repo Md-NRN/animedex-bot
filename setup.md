@@ -6,7 +6,8 @@ Local configuration defaults to `DRY_RUN=true`; the scheduled GitHub Actions wor
 ## Included
 - 1200x630 thumbnail generator (`src/thumbnail.py`) using the AniList cover image on the left and the title, season/studio, and AnimeDex World branding on the right. Cloudinary hosts the finished thumbnail.
 - AniList metadata/schedule discovery.
-- Gemini article generation using AnimeDex World section guidance.
+- Gemini article generation using AnimeDex World section guidance, with the longer season-aware overview and editorial review format.
+- Verified AniList audience score/review counts and optional TMDB rating/review counts. Crunchyroll's public page may be linked, but no public review feed is available to this automation.
 - Blogger post scan and normalized title/alias duplicate protection.
 - Existing incomplete draft enrichment path, using the same fixed section template and branded thumbnail.
 - Episode/status and label updates for posts containing explicit `ADW:EPISODE_TRACKER_START/END` markers. New drafts are given these markers automatically.
@@ -18,6 +19,7 @@ Add:
 - `G_CLIENT_SECRET`
 - `G_REFRESH_TOKEN`
 - `GEMINI_API_KEY`
+- `TMDB_API_KEY` (optional; required for TMDB ratings and review counts)
 - `BLOG_ID`
 - `PANEL_API_URL`
 - `PANEL_ADMIN_KEY`
@@ -45,6 +47,9 @@ The bot downloads the anime cover image from AniList, creates a branded 1200x630
 
 ## Upcoming Admin API
 `src/panel.py` sends `{action, adminKey, ...}` as JSON and reads the active list via the deployed Apps Script. Confirm the deployment's `doPost` contract if sync logs show an API error. The sync adds AniList `NOT_YET_RELEASED` anime (including cover URLs), fills unavailable announcement fields with `TBA`, and refreshes saved panel rows by AniList ID so new release dates, seasons, studios, episode counts, and other metadata flow through automatically. Existing rows are refreshed before new rows are added. Optional image/link fields remain blank until a valid URL is available.
+
+## Ratings and reviews
+Article overviews use AniList season relations, staff, character/voice-actor credits, genres, source, release data, and available streaming links. The editorial numeric scores are subjective AnimeDex World assessments, not platform ratings. The article shows AniList's score and review counts when available; TMDB data requires the optional `TMDB_API_KEY` repository secret. Crunchyroll has no supported public review feed in this bot, so its score/review entry remains TBA while an official Crunchyroll link may be included. External review text is not copied into posts.
 
 ## Known limitations to resolve before production
 - Exact title matching only; season-aware fuzzy matching and duplicate resolution need a confirmed title/season policy.

@@ -198,9 +198,11 @@ class AutomationFormatTests(unittest.TestCase):
         ):
             self.assertIn(heading, result)
 
-        for value in ("Sample Creator", "Sample Studio", "April 2025", "12 Episodes"):
+        for value in ("Sample Creator", "Sample Studio", "April 2025", "<strong>Episodes:</strong> 12"):
             self.assertIn(value, result)
-        self.assertNotIn("<ul>", result.split("Introduction")[0])
+        self.assertIn('class="adw-anime-overview"', result)
+        self.assertIn("class=\"adw-platform-reviews\"", result)
+        self.assertIn("📊 AnimeDex World Review and Rating", result)
         self.assertEqual(result.count("<!--more-->"), 1)
         self.assertLess(
             result.index("Episode Release Schedule"),
@@ -212,6 +214,87 @@ class AutomationFormatTests(unittest.TestCase):
             "<p><!--more--></p><h2>💧 Anime Overview</h2>",
             result,
         )
+
+    def test_platform_review_snapshot_only_uses_supplied_source_data(self):
+        anime = {
+            "title": "Sample Anime",
+            "platform_reviews": {
+                "AniList": {
+                    "score": 81,
+                    "review_count": 24,
+                    "sample_count": 5,
+                    "sample_average": 80.4,
+                    "url": "https://anilist.co/anime/1",
+                },
+                "Crunchyroll": {
+                    "status": "No public review feed available",
+                },
+                "TMDB": {
+                    "status": "TMDB_API_KEY is not configured",
+                },
+            },
+        }
+
+        result = format_article_sections(
+            "<h2>Ratings and Review</h2><p>Editorial perspective.</p>",
+            anime,
+        )
+
+        self.assertIn("81/100", result)
+        self.assertIn("24 user reviews", result)
+        self.assertIn("No public review feed available", result)
+        self.assertIn("TMDB_API_KEY is not configured", result)
+        self.assertNotIn("8.5/10", result)
+
+    def test_build_anime_data_includes_detailed_overview_fields(self):
+        from src.automation import build_anime_data
+
+        anime = {
+            "id": 123,
+            "title": {
+                "english": "Sample Season 2",
+                "romaji": "Sample 2",
+                "native": "サンプル2",
+            },
+            "status": "RELEASING",
+            "season": "FALL",
+            "seasonYear": 2026,
+            "episodes": 12,
+            "source": "LIGHT_NOVEL",
+            "genres": ["Action", "Fantasy"],
+            "studios": {"nodes": [{"name": "Season Two Studio"}]},
+            "staff": {"edges": [
+                {
+                    "role": "Original Creator",
+                    "node": {"name": {"full": "Creator Name"}},
+                },
+                {
+                    "role": "Director",
+                    "node": {"name": {"full": "Director Name"}},
+                },
+            ]},
+            "relations": {"edges": [
+                {
+                    "relationType": "PREQUEL",
+                    "node": {
+                        "title": {"english": "Sample Season 1"},
+                        "episodes": 13,
+                        "studios": {"nodes": [{"name": "First Studio"}]},
+                    },
+                },
+            ]},
+        }
+
+        data = build_anime_data(anime)
+        fields = dict(data["overview_fields"])
+
+        self.assertEqual(fields["Original Author"], "Creator Name")
+        self.assertEqual(fields["Director"], "Director Name")
+        self.assertEqual(fields["Animation Studio (Original Season)"], "Sample Season 1: First Studio")
+        self.assertEqual(fields["Original Season Title"], "Sample Season 1")
+        self.assertEqual(fields["Original Season Episodes"], "13")
+        self.assertEqual(fields["Current Season Status"], "Currently Airing")
+        self.assertEqual(fields["Original Source"], "Light novel")
 
     def test_thumbnail_cache_key_bypasses_legacy_thumbnail_urls(self):
         legacy_cache = {"7": "https://cloudinary.example/old.jpg"}

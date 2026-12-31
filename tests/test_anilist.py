@@ -64,6 +64,56 @@ class AniListTests(unittest.TestCase):
         self.assertEqual(payload["variables"]["ids"], [789])
         self.assertIn("id_in: $ids", payload["query"])
 
+    @patch("src.anilist.requests.post")
+    def test_article_details_include_seasons_staff_and_characters(self, post):
+        response = Mock()
+        response.json.return_value = {
+            "data": {
+                "Media": {
+                    "id": 789,
+                    "relations": {"edges": []},
+                    "characters": {"edges": []},
+                }
+            }
+        }
+        post.return_value = response
+
+        result = anilist.fetch_article_details(789)
+
+        self.assertEqual(result["id"], 789)
+        query = post.call_args.kwargs["json"]["query"]
+        self.assertIn("relations", query)
+        self.assertIn("characters", query)
+        self.assertIn("voiceActors(language:JAPANESE", query)
+
+    @patch("src.anilist.requests.post")
+    def test_review_snapshot_uses_verified_score_and_review_counts(self, post):
+        response = Mock()
+        response.json.return_value = {
+            "data": {
+                "Media": {
+                    "averageScore": 82,
+                    "meanScore": 80,
+                    "siteUrl": "https://anilist.co/anime/789",
+                    "reviews": {
+                        "pageInfo": {"total": 12},
+                        "nodes": [
+                            {"rating": 80},
+                            {"rating": 90},
+                        ],
+                    },
+                }
+            }
+        }
+        post.return_value = response
+
+        snapshot = anilist.fetch_review_snapshot(789)
+
+        self.assertEqual(snapshot["score"], 82)
+        self.assertEqual(snapshot["review_count"], 12)
+        self.assertEqual(snapshot["sample_count"], 2)
+        self.assertEqual(snapshot["sample_average"], 85)
+
 
 if __name__ == "__main__":
     unittest.main()

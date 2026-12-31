@@ -14,7 +14,13 @@ from .blogger import (
     update_post,
     create_post,
 )
-from .anilist import fetch_recent, fetch_upcoming, fetch_ongoing
+from .anilist import (
+    fetch_recent,
+    fetch_upcoming,
+    fetch_ongoing,
+    fetch_article_details,
+    fetch_review_snapshot,
+)
 from .writer import (
     generate_article,
     GeminiQuotaError,
@@ -22,6 +28,11 @@ from .writer import (
 )
 from .thumbnail import make_thumbnail, upload_to_cloudinary
 from .upcoming_sync import sync_upcoming
+from .reviews import platform_review_data
+
+
+ARTICLE_FORMAT_VERSION = "season-overview-reviews-v1"
+
 
 class DailyRequestLimitReached(RuntimeError):
     """Raised when the bot reaches its own rolling 24-hour request cap."""
@@ -85,6 +96,7 @@ def load_state():
             "request_timestamps": [],
             "pending_articles": {},
             "enriched_draft_ids": [],
+            "enriched_draft_versions": {},
             "thumbnail_urls": {},
         }
 
@@ -105,6 +117,7 @@ def load_state():
     data.setdefault("request_timestamps", [])
     data.setdefault("pending_articles", {})
     data.setdefault("enriched_draft_ids", [])
+    data.setdefault("enriched_draft_versions", {})
     data.setdefault("thumbnail_urls", {})
 
     if not isinstance(data["request_timestamps"], list):
@@ -113,6 +126,8 @@ def load_state():
         data["pending_articles"] = {}
     if not isinstance(data["enriched_draft_ids"], list):
         data["enriched_draft_ids"] = []
+    if not isinstance(data["enriched_draft_versions"], dict):
+        data["enriched_draft_versions"] = {}
     if not isinstance(data["thumbnail_urls"], dict):
         data["thumbnail_urls"] = {}
 
@@ -192,6 +207,10 @@ def needs_article_migration(html):
     if html.count('class="adw-seo-details"') != 1:
         return True
     if 'class="adw-featured-image"' not in html:
+        return True
+    if 'class="adw-anime-overview"' not in html:
+        return True
+    if 'class="adw-platform-reviews"' not in html:
         return True
 
     heading_pattern = re.compile(r"<h2\b[^>]*>.*?</h2>", re.I | re.S)
@@ -507,41 +526,102 @@ def _date_label(date_data):
 
 
 def _overview_html(anime, existing_overview=""):
-    titles = anime.get("titles") or {}
-    start = _date_label(anime.get("start_date"))
-    end = _date_label(anime.get("end_date"))
-    if start and end:
-        original_run = f"{start} – {end}"
-    else:
-        original_run = start or end or "Not confirmed"
-
-    episodes = anime.get("episodes")
-    episodes = f"{episodes} Episodes" if episodes else "Not confirmed"
-    genres = ", ".join(anime.get("genres") or []) or "Not confirmed"
-    fields = (
-        ("Japanese Title", titles.get("native") or "Not confirmed"),
-        ("English Title", titles.get("english") or anime.get("title") or "Not confirmed"),
-        ("Author / Original Creator", anime.get("author") or "Not confirmed"),
-        ("Studio", anime.get("studio") or "Not confirmed"),
-        ("Original Run", original_run),
-        ("Episodes", episodes),
-        ("Genres", genres),
-    )
-    rows = "".join(
-        f"<tr><th>{escape(label)}</th><td>{escape(str(value))}</td></tr>"
-        for label, value in fields
+    fields = anime.get("overview_fields") or (
+        ("Japanese Title", (anime.get("titles") or {}).get("native") or "TBA"),
+        ("English Title", (anime.get("titles") or {}).get("english") or anime.get("title") or "TBA"),
+        ("Original Author", anime.get("author") or "TBA"),
+        ("Studio", anime.get("studio") or "TBA"),
+        ("Original Run", _date_label(anime.get("start_date")) or "TBA"),
+        ("Episodes", anime.get("episodes") or "TBA"),
+        ("Genres", ", ".join(anime.get("genres") or []) or "TBA"),
     )
     lead = re.sub(r"<(?:ul|ol)\b[^>]*>.*?</(?:ul|ol)>", "", existing_overview, flags=re.I | re.S)
     lead = re.sub(r"<table\b[^>]*>.*?</table>", "", lead, flags=re.I | re.S)
+    lead = re.sub(
+        r'<ul\b[^>]*class=["\']adw-anime-overview["\'][^>]*>.*?</ul>',
+        "",
+        lead,
+        flags=re.I | re.S,
+    )
+    lead = re.sub(r"<p>\s*</p>", "", lead, flags=re.I)
     if not lead.strip():
         lead = (
             f"<p><strong>{escape(anime.get('title') or 'Anime')}</strong> "
-            "anime overview and verified production details.</p>"
+            "anime overview and verified production details. "
+            "Unannounced details are marked TBA.</p>"
         )
-    return lead + (
+    rows = "".join(
+        f"<li><strong>{escape(str(label))}:</strong> "
+        f"{escape(str(value or 'TBA'))}</li>"
+        for label, value in fields
+    )
+    return lead + f'<ul class="adw-anime-overview">{rows}</ul>'
+
+
+def _platform_reviews_html(anime):
+    sources = anime.get("platform_reviews") or {}
+    rows = []
+    for source in ("AniList", "Crunchyroll", "TMDB"):
+        data = sources.get(source) or {}
+        score = data.get("score")
+        if score is None:
+            score_text = "TBA"
+        elif source == "AniList":
+            score_text = f"{score}/100"
+        else:
+            score_text = f"{score}/10"
+
+        review_count = data.get("review_count")
+        review_text = (
+            f"{review_count} user reviews"
+            if review_count is not None
+            else (data.get("status") or "Not publicly available")
+        )
+        sample_count = data.get("sample_count") or 0
+        sample_average = data.get("sample_average")
+        if sample_count and sample_average is not None:
+            scale = "/100" if source == "AniList" else "/10"
+            review_text += (
+                f"; recent rated-review sample: {sample_average}{scale} "
+                f"({sample_count} ratings)"
+            )
+
+        url = data.get("url") or ""
+        source_text = (
+            f'<a href="{escape(url, quote=True)}" rel="nofollow">'
+            f"{escape(source)} source</a>"
+            if url else escape(data.get("status") or "TBA")
+        )
+        rows.append(
+            "<tr>"
+            f"<td>{escape(source)}</td>"
+            f"<td>{escape(score_text)}</td>"
+            f"<td>{escape(review_text)}</td>"
+            f"<td>{source_text}</td>"
+            "</tr>"
+        )
+
+    tmdb_attribution = ""
+    tmdb_data = sources.get("TMDB") or {}
+    if tmdb_data.get("url") or tmdb_data.get("score") is not None:
+        tmdb_attribution = (
+            "<p>TMDB attribution: This product uses the TMDB API but is not "
+            "endorsed or certified by TMDB.</p>"
+        )
+
+    return (
+        '<div class="adw-platform-reviews">'
+        "<h3>Platform Ratings and Review Snapshot</h3>"
         '<table border="1" cellpadding="8" cellspacing="0" '
         'style="border-collapse:collapse;width:100%">'
-        f"<tbody>{rows}</tbody></table>"
+        "<thead><tr><th>Platform</th><th>Score</th>"
+        "<th>Review data</th><th>Source</th></tr></thead>"
+        f"<tbody>{''.join(rows)}</tbody></table>"
+        "<p>Platform scores and review counts are separate from the "
+        "AnimeDex World editorial assessment. A TBA entry means no "
+        "verifiable public data was available to this automation.</p>"
+        f"{tmdb_attribution}"
+        "</div>"
     )
 
 
@@ -589,6 +669,19 @@ def format_article_sections(content, anime):
             body = body[match.end():] if match else body
         if not body:
             body = fallback
+        if key == "ratings":
+            if "AnimeDex World Review and Rating" not in body:
+                body = (
+                    "<h3>📊 AnimeDex World Review and Rating</h3>"
+                    + body
+                )
+            body = re.sub(
+                r'<div\b[^>]*class=["\'][^"\']*adw-platform-reviews[^"\']*["\'][^>]*>.*?</div>',
+                "",
+                body,
+                flags=re.I | re.S,
+            )
+            body += _platform_reviews_html(anime)
         rendered.append(f"<h2>{heading}</h2>{body}")
 
     return format_section_breaks(prefix + "".join(rendered))
@@ -746,18 +839,180 @@ def build_anime_data(anime):
         f"{anime.get('seasonYear') or ''}"
     ).strip()
     staff_edges = (anime.get("staff") or {}).get("edges") or []
-    creator = next(
-        (
-            edge.get("node", {}).get("name", {}).get("full")
-            for edge in staff_edges
-            if any(
-                marker in (edge.get("role") or "").lower()
-                for marker in ("original", "creator", "author")
+
+    def staff_names(*role_markers):
+        names = []
+        for edge in staff_edges:
+            role = (edge.get("role") or "").casefold()
+            name = (
+                edge.get("node", {})
+                .get("name", {})
+                .get("full")
             )
-            and edge.get("node", {}).get("name", {}).get("full")
-        ),
-        "",
+            if (
+                name
+                and any(marker in role for marker in role_markers)
+                and name not in names
+            ):
+                names.append(name)
+        return ", ".join(names[:4])
+
+    creator = staff_names(
+        "original work",
+        "original creator",
+        "original author",
+        "author",
+        "creator",
     )
+    illustrator = staff_names("illustrator", "illustration")
+    director = staff_names("director")
+    composer = staff_names("composer", "music")
+    opening_theme = staff_names("opening theme")
+    ending_theme = staff_names("ending theme")
+    relations = (anime.get("relations") or {}).get("edges") or []
+    prequel = next(
+        (
+            edge.get("node") or {}
+            for edge in relations
+            if edge.get("relationType") == "PREQUEL"
+        ),
+        {},
+    )
+    prequel_studios = (
+        (prequel.get("studios") or {}).get("nodes") or []
+    )
+    original_studio = (
+        prequel_studios[0].get("name", "")
+        if prequel_studios else ""
+    )
+    prequel_title = prequel.get("title") or {}
+    prequel_name = (
+        prequel_title.get("english")
+        or prequel_title.get("romaji")
+        or prequel_title.get("native")
+    )
+    studio_links = [
+        link.get("site")
+        for link in anime.get("externalLinks") or []
+        if link.get("site")
+        and any(
+            provider in link.get("site", "").casefold()
+            for provider in ("crunchyroll", "netflix", "hulu", "hidive")
+        )
+    ]
+    source_names = {
+        "MANGA": "Manga",
+        "LIGHT_NOVEL": "Light novel",
+        "NOVEL": "Novel",
+        "ORIGINAL": "Original",
+        "VISUAL_NOVEL": "Visual novel",
+        "VIDEO_GAME": "Video game",
+        "WEB_MANGA": "Web manga",
+        "WEB_NOVEL": "Web novel",
+        "OTHER": "Other",
+        "PICTURE_BOOK": "Picture book",
+        "RADIO": "Radio",
+        "MUSIC": "Music",
+    }
+    season_status = {
+        "NOT_YET_RELEASED": "Upcoming",
+        "RELEASING": "Currently Airing",
+        "FINISHED": "Finished Airing",
+        "CANCELLED": "Cancelled",
+        "HIATUS": "On Hiatus",
+    }.get(anime.get("status"), "TBA")
+    original_run_start = _date_label(
+        prequel.get("startDate") or anime.get("startDate")
+    )
+    original_run_end = _date_label(
+        prequel.get("endDate") or anime.get("endDate")
+    )
+    original_run = (
+        f"{original_run_start} – {original_run_end}"
+        if original_run_start and original_run_end
+        else original_run_start or original_run_end or "TBA"
+    )
+    titles_for_overview = anime.get("title") or {}
+    overview_fields = [
+        ("Japanese Title", titles_for_overview.get("native") or "TBA"),
+        ("English Title", titles_for_overview.get("english") or title),
+        ("Season / Installment Title", title),
+        (
+            "Alternative Title",
+            titles_for_overview.get("romaji")
+            or titles_for_overview.get("native")
+            or "TBA",
+        ),
+        ("Original Author", creator or "TBA"),
+        ("Illustrator", illustrator or "TBA"),
+        (
+            "Animation Studio (Original Season)",
+            f"{prequel_name}: {original_studio}"
+            if prequel_name and original_studio
+            else original_studio or "TBA",
+        ),
+        ("Original Season Title", prequel_name or "TBA"),
+        (
+            "Original Season Premiere",
+            _date_label(prequel.get("startDate")) or "TBA",
+        ),
+        ("Animation Studio (Current Season)", studio),
+        ("Director", director or "TBA"),
+        ("Music", composer or "TBA"),
+        (
+            "Original Source",
+            source_names.get(anime.get("source"), "TBA"),
+        ),
+        ("Genres", ", ".join(anime.get("genres") or []) or "TBA"),
+        ("Original Run", original_run),
+        (
+            "Original Season Episodes",
+            str(prequel.get("episodes") or "TBA"),
+        ),
+        (
+            "Current Season Premiere",
+            _date_label(anime.get("startDate")) or "TBA",
+        ),
+        ("Current Season Status", season_status),
+        (
+            "Current Season Episodes",
+            str(anime.get("episodes") or "TBA"),
+        ),
+        (
+            "Streaming Platform",
+            ", ".join(dict.fromkeys(studio_links)) or "TBA",
+        ),
+        (
+            "Opening Theme",
+            (
+                f"Song title TBA; credited performer(s): {opening_theme}"
+                if opening_theme else "TBA"
+            ),
+        ),
+        (
+            "Ending Theme",
+            (
+                f"Song title TBA; credited performer(s): {ending_theme}"
+                if ending_theme else "TBA"
+            ),
+        ),
+    ]
+    characters = []
+    for edge in (anime.get("characters") or {}).get("edges") or []:
+        character = edge.get("node") or {}
+        character_name = (character.get("name") or {}).get("full")
+        if not character_name:
+            continue
+        voice_actors = edge.get("voiceActors") or []
+        voice_actor = (
+            (voice_actors[0].get("name") or {}).get("full")
+            if voice_actors else ""
+        )
+        characters.append({
+            "name": character_name,
+            "role": edge.get("role") or "TBA",
+            "japanese_voice_actor": voice_actor or "TBA",
+        })
 
     return {
         "anilist_id": anime["id"],
@@ -775,17 +1030,81 @@ def build_anime_data(anime):
         "description": anime.get("description"),
         "studio": studio,
         "author": creator,
+        "overview_fields": overview_fields,
+        "characters": characters,
         "genres": anime.get("genres") or [],
         "site_url": anime.get("siteUrl"),
-        "next_episode": anime.get("nextAiringEpisode"),
+        "externalLinks": anime.get("externalLinks") or [],
+        "average_score": anime.get("averageScore"),
+        "mean_score": anime.get("meanScore"),
+        "relations": anime.get("relations") or {},
+        "staff": anime.get("staff") or {},
         "start_date": anime.get("startDate"),
         "end_date": anime.get("endDate"),
+        "next_episode": anime.get("nextAiringEpisode"),
+        "source": anime.get("source"),
     }
 
 
+def enrich_article_data(anime_data):
+    anime_id = anime_data["anilist_id"]
+    if not anime_data.get("_article_details_loaded"):
+        try:
+            details = fetch_article_details(anime_id)
+            detailed_data = build_anime_data(details)
+            for key, value in detailed_data.items():
+                if value not in (None, "", [], {}):
+                    anime_data[key] = value
+            anime_data["_article_details_loaded"] = True
+        except Exception as error:
+            print(
+                "[ANILIST] Detailed article lookup failed; "
+                "using available metadata:",
+                error,
+            )
+            anime_data["_article_details_loaded"] = True
+
+    if not anime_data.get("_anilist_reviews_loaded"):
+        try:
+            anime_data["anilist_reviews"] = fetch_review_snapshot(anime_id)
+        except Exception as error:
+            print("[ANILIST] Review lookup failed:", error)
+            anime_data["anilist_reviews"] = {
+                "score": anime_data.get("average_score"),
+                "mean_score": anime_data.get("mean_score"),
+                "status": "Review data unavailable",
+                "url": anime_data.get("site_url") or "",
+            }
+        anime_data["_anilist_reviews_loaded"] = True
+
+    if not anime_data.get("_platform_reviews_loaded"):
+        try:
+            anime_data["platform_reviews"] = platform_review_data(anime_data)
+        except Exception as error:
+            print("[REVIEWS] TMDB lookup failed:", error)
+            anime_data["platform_reviews"] = {
+                "AniList": anime_data.get("anilist_reviews") or {},
+                "Crunchyroll": {
+                    "status": "No public review feed available",
+                    "url": "",
+                },
+                "TMDB": {
+                    "status": "TMDB review data unavailable",
+                    "url": "",
+                },
+            }
+        anime_data["_platform_reviews_loaded"] = True
+
+
 def generate_with_checkpoint(state, anime, existing_html=""):
+    enrich_article_data(anime)
+    prompt_anime = {
+        key: value
+        for key, value in anime.items()
+        if not key.startswith("_")
+    }
     return generate_article(
-        anime,
+        prompt_anime,
         existing_html,
         before_request=lambda: reserve_gemini_request(state),
     )
@@ -991,7 +1310,8 @@ def run():
                             has_missing_info(html)
                             or needs_article_migration(html)
                         )
-                        and post_id not in state["enriched_draft_ids"]
+                        and state["enriched_draft_versions"].get(post_id)
+                        != ARTICLE_FORMAT_VERSION
                     ):
                         pending_key = "draft:" + post_id
                         article = state["pending_articles"].get(pending_key)
@@ -1000,6 +1320,12 @@ def run():
                             article = state["pending_articles"].get(
                                 "new:" + anime_id
                             )
+                        if (
+                            article
+                            and article.get("_format_version")
+                            != ARTICLE_FORMAT_VERSION
+                        ):
+                            article = None
 
                         if article is None and gemini_limit_reached:
                             print(
@@ -1016,6 +1342,7 @@ def run():
                                     anime_data,
                                     html,
                                 )
+                                article["_format_version"] = ARTICLE_FORMAT_VERSION
                                 state["pending_articles"][pending_key] = article
                                 save_state(state)
                             except DailyRequestLimitReached as error:
@@ -1040,6 +1367,7 @@ def run():
                             anime_data,
                             article.get("labels"),
                         )
+                        enrich_article_data(anime_data)
                         article["content"] = update_episode_block(
                             format_article_sections(
                                 article.get("content", ""),
@@ -1079,6 +1407,9 @@ def run():
                             state["pending_articles"].pop(pending_key, None)
                             if post_id not in state["enriched_draft_ids"]:
                                 state["enriched_draft_ids"].append(post_id)
+                            state["enriched_draft_versions"][post_id] = (
+                                ARTICLE_FORMAT_VERSION
+                            )
                             save_state(state)
 
                 processed += 1
@@ -1103,6 +1434,11 @@ def run():
 
             pending_key = "new:" + anime_id
             article = state["pending_articles"].get(pending_key)
+            if (
+                article
+                and article.get("_format_version") != ARTICLE_FORMAT_VERSION
+            ):
+                article = None
 
             if article is None and gemini_limit_reached:
                 processed += 1
@@ -1111,6 +1447,7 @@ def run():
             if article is None:
                 try:
                     article = generate_with_checkpoint(state, anime_data)
+                    article["_format_version"] = ARTICLE_FORMAT_VERSION
                     # Save generated content before attempting Blogger insertion.
                     state["pending_articles"][pending_key] = article
                     save_state(state)
@@ -1139,6 +1476,7 @@ def run():
                 anime_data,
                 article.get("labels"),
             )
+            enrich_article_data(anime_data)
             article["content"] = update_episode_block(
                 format_article_sections(article.get("content", ""), anime_data),
                 anime_data,

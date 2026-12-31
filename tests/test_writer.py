@@ -5,6 +5,31 @@ from src import writer
 
 
 class WriterTests(unittest.TestCase):
+    def test_prompt_requires_subjective_editorial_scores_and_source_data(self):
+        self.assertIn("Overall Editorial Rating", writer.SYSTEM)
+        self.assertIn("Crunchyroll", writer.SYSTEM)
+        self.assertIn("do not guess", writer.SYSTEM)
+        self.assertIn("1,800–2,600 words", writer.SYSTEM)
+
+    def test_editorial_overall_score_is_recalculated_from_categories(self):
+        content = (
+            '<table class="adw-editorial-rating"><tbody>'
+            "<tr><th>Story</th><td>8.0/10</td></tr>"
+            "<tr><th>Characters</th><td>8.2/10</td></tr>"
+            "<tr><th>Production</th><td>7.8/10</td></tr>"
+            "<tr><th>Romance</th><td>8.1/10</td></tr>"
+            "<tr><th>Revenge Plot</th><td>8.5/10</td></tr>"
+            "<tr><th>Overall Editorial Rating</th><td>9.9/10</td></tr>"
+            "</tbody></table>"
+        )
+
+        result = writer.correct_editorial_average(content)
+
+        self.assertIn(
+            "<th>Overall Editorial Rating</th><td>8.1/10</td>",
+            result,
+        )
+
     def test_504_is_detected_as_temporary_error(self):
         error = RuntimeError(
             "504 DEADLINE_EXCEEDED: Deadline expired before operation could complete."
