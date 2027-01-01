@@ -4,9 +4,11 @@ from unittest.mock import patch
 from src.automation import (
     add_seo_details,
     add_featured_image,
+    eligible_anime_candidates,
     ensure_episode_tracker,
     format_article_sections,
     format_section_breaks,
+    is_article_eligible,
     find_matching_posts,
     labels_for,
     needs_article_migration,
@@ -17,6 +19,42 @@ from src.automation import (
 
 
 class AutomationFormatTests(unittest.TestCase):
+    def test_article_eligibility_starts_at_2020_and_keeps_future_anime(self):
+        old = {
+            "id": 1,
+            "status": "FINISHED",
+            "seasonYear": 2019,
+            "startDate": {"year": 2019},
+        }
+        released = {
+            "id": 2,
+            "status": "FINISHED",
+            "seasonYear": 2020,
+        }
+        upcoming = {
+            "id": 3,
+            "status": "NOT_YET_RELEASED",
+            "seasonYear": 2027,
+        }
+
+        self.assertFalse(is_article_eligible(old))
+        self.assertTrue(is_article_eligible(released))
+        self.assertTrue(is_article_eligible(upcoming))
+
+    def test_article_candidates_deduplicate_and_exclude_pre_2020_anime(self):
+        recent = [
+            {"id": 1, "status": "FINISHED", "seasonYear": 2019},
+            {"id": 2, "status": "FINISHED", "seasonYear": 2024},
+        ]
+        upcoming = [
+            {"id": 3, "status": "NOT_YET_RELEASED", "seasonYear": 2027},
+            {"id": 2, "status": "RELEASING", "seasonYear": 2024},
+        ]
+
+        candidates = eligible_anime_candidates(recent, upcoming)
+
+        self.assertEqual([anime["id"] for anime in candidates], [2, 3])
+
     def test_section_breaks_skip_only_anime_overview(self):
         content = (
             "<h2>Anime Overview</h2><ul></ul>"

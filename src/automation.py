@@ -88,6 +88,52 @@ def anime_status(anime):
     return anime.get("status") or "NOT_YET_RELEASED"
 
 
+def is_article_eligible(anime, minimum_year=2020):
+    """Keep article drafts within the supported 2020-to-present/future range."""
+    if not isinstance(anime, dict):
+        return False
+
+    status = anime_status(anime)
+    year = anime.get("seasonYear")
+    if year is None:
+        year = (anime.get("startDate") or {}).get("year")
+
+    try:
+        year = int(year) if year is not None else None
+    except (TypeError, ValueError):
+        year = None
+
+    if status == "NOT_YET_RELEASED":
+        return year is None or year >= minimum_year
+    if status == "RELEASING":
+        return year is None or year >= minimum_year
+    if status == "FINISHED":
+        return year is not None and year >= minimum_year
+    return False
+
+
+def deduplicate_anime_candidates(*anime_lists):
+    candidates = []
+    seen_ids = set()
+
+    for anime_list in anime_lists:
+        for anime in anime_list or []:
+            anime_id = str(anime.get("id") or "")
+            if anime_id and anime_id not in seen_ids:
+                seen_ids.add(anime_id)
+                candidates.append(anime)
+
+    return candidates
+
+
+def eligible_anime_candidates(*anime_lists):
+    return [
+        anime
+        for anime in deduplicate_anime_candidates(*anime_lists)
+        if is_article_eligible(anime)
+    ]
+
+
 def load_state():
     path = Path(config.STATE_FILE)
 
@@ -1203,15 +1249,24 @@ def run():
             error,
         )
         ongoing_list = []
+    eligible_candidates = eligible_anime_candidates(
+        anime_list,
+        ongoing_list,
+        upcoming_list,
+    )
+    run_candidates = deduplicate_anime_candidates(
+        anime_list,
+        ongoing_list,
+        upcoming_list,
+    )
     recent_ids = {
         str(anime.get("id"))
-        for anime in anime_list
+        for anime in eligible_candidates
         if anime.get("id")
     }
     anime_by_id = {
         str(anime.get("id")): anime
-        for anime in anime_list + upcoming_list + ongoing_list
-        if anime.get("id")
+        for anime in eligible_candidates
     }
     sync_anime = list(anime_by_id.values())
 
@@ -1237,7 +1292,7 @@ def run():
     gemini_limit_reached = False
     draft_creation_blocked = False
 
-    for anime in anime_list + ongoing_list:
+    for anime in run_candidates:
             anime_data = build_anime_data(anime)
 
             anime_id = str(anime_data["anilist_id"])
@@ -1415,7 +1470,10 @@ def run():
                 processed += 1
                 continue
 
-            if anime_id not in recent_ids:
+            if (
+                not is_article_eligible(anime)
+                or anime_id not in recent_ids
+            ):
                 processed += 1
                 continue
 
