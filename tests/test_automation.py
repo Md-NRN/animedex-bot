@@ -200,6 +200,7 @@ class AutomationFormatTests(unittest.TestCase):
 
         for value in ("Sample Creator", "Sample Studio", "April 2025", "<strong>Episodes:</strong> 12"):
             self.assertIn(value, result)
+        self.assertIn("<h2>❄️ Anime Overview</h2>", result)
         self.assertIn('class="adw-anime-overview"', result)
         self.assertIn("class=\"adw-platform-reviews\"", result)
         self.assertIn("📊 AnimeDex World Review and Rating", result)

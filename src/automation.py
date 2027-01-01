@@ -651,7 +651,7 @@ def format_article_sections(content, anime):
 
     overview = sections.get("overview", "")
     rendered = [
-        "<h2>💧 Anime Overview</h2>" + _overview_html(anime, overview)
+        "<h2>❄️ Anime Overview</h2>" + _overview_html(anime, overview)
     ]
     fallback = (
         "<p>No verified information is available in the current source "
