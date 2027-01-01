@@ -3,7 +3,12 @@
     1798821896.4451435,
     1798821910.0248551,
     1798822058.5376077,
-    1798822247.3201354
+    1798822247.3201354,
+    1798823424.7708783,
+    1798823459.1842387,
+    1798823483.6632478,
+    1798823663.5611167,
+    1798823772.0256386
   ],
   "pending_articles": {
     "new:8": {
@@ -130,7 +135,8 @@
   },
   "enriched_draft_ids": [
     "6891969057599375825",
-    "1473758913399381744"
+    "1473758913399381744",
+    "9176543924006903581"
   ],
   "upcoming_sheet_records": {
     "202564": {
@@ -161,7 +167,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T16:03:08.735Z",
-      "updatedAt": "2027-01-01T16:43:46.154Z"
+      "updatedAt": "2027-01-01T17:09:22.536Z"
     },
     "204579": {
       "id": "AN-000054",
@@ -191,7 +197,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T16:03:33.293Z",
-      "updatedAt": "2027-01-01T16:43:53.607Z"
+      "updatedAt": "2027-01-01T17:09:29.048Z"
     },
     "171952": {
       "id": "AN-000012",
@@ -221,7 +227,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-15T15:59:38.327Z",
-      "updatedAt": "2027-01-01T16:43:10.571Z"
+      "updatedAt": "2027-01-01T17:08:52.088Z"
     },
     "186712": {
       "id": "AN-000019",
@@ -401,7 +407,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-30T16:39:28.990Z",
-      "updatedAt": "2027-01-01T16:42:13.777Z"
+      "updatedAt": "2027-01-01T17:07:49.671Z"
     },
     "11501": {
       "id": "AN-000064",
@@ -521,7 +527,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-30T16:39:37.355Z",
-      "updatedAt": "2027-01-01T16:42:15.424Z"
+      "updatedAt": "2027-01-01T17:07:51.069Z"
     },
     "21456": {
       "id": "AN-000068",
@@ -641,7 +647,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-30T16:39:43.958Z",
-      "updatedAt": "2027-01-01T16:42:17.512Z"
+      "updatedAt": "2027-01-01T17:07:53.111Z"
     },
     "100050": {
       "id": "AN-000072",
@@ -701,7 +707,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-30T16:39:48.118Z",
-      "updatedAt": "2027-01-01T16:42:19.409Z"
+      "updatedAt": "2027-01-01T17:07:55.366Z"
     },
     "101635": {
       "id": "AN-000074",
@@ -761,7 +767,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-30T16:39:51.203Z",
-      "updatedAt": "2027-01-01T16:42:21.581Z"
+      "updatedAt": "2027-01-01T17:07:57.494Z"
     },
     "102674": {
       "id": "AN-000076",
@@ -911,7 +917,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-30T23:34:30.319Z",
-      "updatedAt": "2027-01-01T16:42:24.475Z"
+      "updatedAt": "2027-01-01T17:07:59.276Z"
     },
     "110206": {
       "id": "AN-000081",
@@ -1031,7 +1037,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-30T23:34:39.610Z",
-      "updatedAt": "2027-01-01T16:42:26.596Z"
+      "updatedAt": "2027-01-01T17:08:00.889Z"
     },
     "120815": {
       "id": "AN-000085",
@@ -1151,7 +1157,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-30T23:34:47.493Z",
-      "updatedAt": "2027-01-01T16:42:29.612Z"
+      "updatedAt": "2027-01-01T17:08:02.430Z"
     },
     "137746": {
       "id": "AN-000089",
@@ -1301,7 +1307,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-30T23:34:56.623Z",
-      "updatedAt": "2027-01-01T16:42:32.270Z"
+      "updatedAt": "2027-01-01T17:08:03.834Z"
     },
     "154765": {
       "id": "AN-000094",
@@ -1511,7 +1517,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T06:09:19.526Z",
-      "updatedAt": "2027-01-01T16:42:34.565Z"
+      "updatedAt": "2027-01-01T17:08:05.354Z"
     },
     "163790": {
       "id": "AN-000101",
@@ -1601,7 +1607,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T06:09:24.683Z",
-      "updatedAt": "2027-01-01T16:42:36.583Z"
+      "updatedAt": "2027-01-01T17:08:06.794Z"
     },
     "163795": {
       "id": "AN-000104",
@@ -1811,7 +1817,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T06:09:35.775Z",
-      "updatedAt": "2027-01-01T16:42:39.007Z"
+      "updatedAt": "2027-01-01T17:08:08.307Z"
     },
     "185120": {
       "id": "AN-000111",
@@ -1901,7 +1907,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T06:09:41.736Z",
-      "updatedAt": "2027-01-01T16:42:41.167Z"
+      "updatedAt": "2027-01-01T17:08:09.974Z"
     },
     "188005": {
       "id": "AN-000114",
@@ -2051,7 +2057,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T06:09:52.557Z",
-      "updatedAt": "2027-01-01T16:42:42.990Z"
+      "updatedAt": "2027-01-01T17:08:11.444Z"
     },
     "199435": {
       "id": "AN-000119",
@@ -2291,7 +2297,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T14:24:59.742Z",
-      "updatedAt": "2027-01-01T16:42:45.929Z"
+      "updatedAt": "2027-01-01T17:08:12.851Z"
     },
     "204585": {
       "id": "AN-000127",
@@ -2321,7 +2327,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T14:25:01.946Z",
-      "updatedAt": "2027-01-01T16:42:47.886Z"
+      "updatedAt": "2027-01-01T17:08:15.029Z"
     },
     "206143": {
       "id": "AN-000128",
@@ -2591,7 +2597,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T14:25:19.937Z",
-      "updatedAt": "2027-01-01T16:42:49.788Z"
+      "updatedAt": "2027-01-01T17:08:17.167Z"
     },
     "212507": {
       "id": "AN-000137",
@@ -2711,7 +2717,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T20:57:01.964Z",
-      "updatedAt": "2027-01-01T16:43:04.525Z"
+      "updatedAt": "2027-01-01T17:08:45.192Z"
     },
     "169579": {
       "id": "AN-000026",
@@ -2741,7 +2747,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:58:13.525Z",
-      "updatedAt": "2027-01-01T16:43:06.560Z"
+      "updatedAt": "2027-01-01T17:08:47.201Z"
     },
     "171630": {
       "id": "AN-000025",
@@ -2771,7 +2777,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:58:09.368Z",
-      "updatedAt": "2027-01-01T16:43:08.612Z"
+      "updatedAt": "2027-01-01T17:08:49.696Z"
     },
     "174871": {
       "id": "AN-000037",
@@ -2801,7 +2807,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T15:30:42.530Z",
-      "updatedAt": "2027-01-01T16:43:12.763Z"
+      "updatedAt": "2027-01-01T17:08:53.862Z"
     },
     "178031": {
       "id": "AN-000018",
@@ -2831,7 +2837,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:39:56.432Z",
-      "updatedAt": "2027-01-01T16:43:16.712Z"
+      "updatedAt": "2027-01-01T17:08:57.717Z"
     },
     "178467": {
       "id": "AN-000029",
@@ -2921,7 +2927,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-10-13T16:55:38.777Z",
-      "updatedAt": "2027-01-01T16:43:18.526Z"
+      "updatedAt": "2027-01-01T17:08:59.539Z"
     },
     "181641": {
       "id": "AN-000016",
@@ -2951,7 +2957,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:39:48.507Z",
-      "updatedAt": "2027-01-01T16:43:20.502Z"
+      "updatedAt": "2027-01-01T17:09:01.313Z"
     },
     "181951": {
       "id": "AN-000044",
@@ -2981,7 +2987,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T15:31:12.604Z",
-      "updatedAt": "2027-01-01T16:43:22.001Z"
+      "updatedAt": "2027-01-01T17:09:03.408Z"
     },
     "185543": {
       "id": "AN-000053",
@@ -3011,7 +3017,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T16:03:29.422Z",
-      "updatedAt": "2027-01-01T16:43:23.643Z"
+      "updatedAt": "2027-01-01T17:09:04.813Z"
     },
     "185657": {
       "id": "AN-000038",
@@ -3041,7 +3047,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T15:30:46.733Z",
-      "updatedAt": "2027-01-01T16:43:25.618Z"
+      "updatedAt": "2027-01-01T17:09:06.176Z"
     },
     "186822": {
       "id": "AN-000020",
@@ -3071,7 +3077,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:40:04.577Z",
-      "updatedAt": "2027-01-01T16:43:27.812Z"
+      "updatedAt": "2027-01-01T17:09:07.769Z"
     },
     "187924": {
       "id": "AN-000034",
@@ -3101,7 +3107,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:58:45.076Z",
-      "updatedAt": "2027-01-01T16:43:29.918Z"
+      "updatedAt": "2027-01-01T17:09:09.233Z"
     },
     "189323": {
       "id": "AN-000014",
@@ -3131,7 +3137,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-16T14:40:35.232Z",
-      "updatedAt": "2027-01-01T16:43:31.823Z"
+      "updatedAt": "2027-01-01T17:09:11.022Z"
     },
     "189796": {
       "id": "AN-000035",
@@ -3191,7 +3197,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:40:12.242Z",
-      "updatedAt": "2027-01-01T16:43:34.444Z"
+      "updatedAt": "2027-01-01T17:09:12.724Z"
     },
     "221861": {
       "id": "AN-000139",
@@ -3251,7 +3257,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T15:58:05.115Z",
-      "updatedAt": "2027-01-01T16:43:14.644Z"
+      "updatedAt": "2027-01-01T17:08:55.961Z"
     },
     "209670": {
       "id": "AN-000141",
@@ -3281,7 +3287,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T15:58:06.371Z",
-      "updatedAt": "2027-01-01T16:44:01.733Z"
+      "updatedAt": "2027-01-01T17:09:39.007Z"
     },
     "213422": {
       "id": "AN-000142",
@@ -3641,7 +3647,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T15:58:27.491Z",
-      "updatedAt": "2027-01-01T16:42:51.543Z"
+      "updatedAt": "2027-01-01T17:08:19.723Z"
     },
     "214874": {
       "id": "AN-000154",
@@ -3821,7 +3827,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-09-23T16:27:55.213Z",
-      "updatedAt": "2027-01-01T16:43:36.237Z"
+      "updatedAt": "2027-01-01T17:09:14.279Z"
     },
     "197620": {
       "id": "AN-000033",
@@ -3851,7 +3857,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:58:40.524Z",
-      "updatedAt": "2027-01-01T16:43:38.397Z"
+      "updatedAt": "2027-01-01T17:09:15.981Z"
     },
     "198966": {
       "id": "AN-000015",
@@ -3881,7 +3887,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:39:44.584Z",
-      "updatedAt": "2027-01-01T16:43:40.166Z"
+      "updatedAt": "2027-01-01T17:09:17.472Z"
     },
     "199185": {
       "id": "AN-000047",
@@ -3911,7 +3917,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T16:03:04.835Z",
-      "updatedAt": "2027-01-01T16:43:42.014Z"
+      "updatedAt": "2027-01-01T17:09:19.165Z"
     },
     "199342": {
       "id": "AN-000046",
@@ -4001,7 +4007,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T16:03:12.788Z",
-      "updatedAt": "2027-01-01T16:43:44.202Z"
+      "updatedAt": "2027-01-01T17:09:21.033Z"
     },
     "204363": {
       "id": "AN-000024",
@@ -4031,7 +4037,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:40:20.463Z",
-      "updatedAt": "2027-01-01T16:43:47.763Z"
+      "updatedAt": "2027-01-01T17:09:24.194Z"
     },
     "204429": {
       "id": "AN-000058",
@@ -4061,7 +4067,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-20T03:55:05.979Z",
-      "updatedAt": "2027-01-01T16:43:50.140Z"
+      "updatedAt": "2027-01-01T17:09:25.838Z"
     },
     "204436": {
       "id": "AN-000030",
@@ -4091,7 +4097,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:58:29.711Z",
-      "updatedAt": "2027-01-01T16:43:52.197Z"
+      "updatedAt": "2027-01-01T17:09:27.261Z"
     },
     "204747": {
       "id": "AN-000039",
@@ -4121,7 +4127,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T15:30:51.232Z",
-      "updatedAt": "2027-01-01T16:43:55.637Z"
+      "updatedAt": "2027-01-01T17:09:30.673Z"
     },
     "205081": {
       "id": "AN-000045",
@@ -4151,7 +4157,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T16:02:57.150Z",
-      "updatedAt": "2027-01-01T16:43:57.778Z"
+      "updatedAt": "2027-01-01T17:09:32.800Z"
     },
     "209247": {
       "id": "AN-000055",
@@ -4181,7 +4187,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T20:56:57.921Z",
-      "updatedAt": "2027-01-01T16:43:59.734Z"
+      "updatedAt": "2027-01-01T17:09:37.308Z"
     },
     "209827": {
       "id": "AN-000028",
@@ -4241,7 +4247,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:58:36.972Z",
-      "updatedAt": "2027-01-01T16:44:03.830Z"
+      "updatedAt": "2027-01-01T17:09:41.035Z"
     },
     "209939": {
       "id": "AN-000017",
@@ -4271,7 +4277,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:39:52.224Z",
-      "updatedAt": "2027-01-01T16:44:05.523Z"
+      "updatedAt": "2027-01-01T17:09:43.743Z"
     },
     "209963": {
       "id": "AN-000043",
@@ -4331,7 +4337,7 @@
       "featured": true,
       "active": true,
       "createdAt": "2026-12-08T12:17:26.604Z",
-      "updatedAt": "2027-01-01T16:44:07.091Z"
+      "updatedAt": "2027-01-01T17:09:45.566Z"
     },
     "211496": {
       "id": "AN-000023",
@@ -4361,7 +4367,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:40:16.462Z",
-      "updatedAt": "2027-01-01T16:44:08.818Z"
+      "updatedAt": "2027-01-01T17:09:47.623Z"
     },
     "213656": {
       "id": "AN-000036",
@@ -4451,7 +4457,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T16:03:16.978Z",
-      "updatedAt": "2027-01-01T16:44:11.125Z"
+      "updatedAt": "2027-01-01T17:09:49.173Z"
     },
     "213846": {
       "id": "AN-000011",
@@ -4481,7 +4487,7 @@
       "featured": true,
       "active": true,
       "createdAt": "2026-12-14T17:01:55.701Z",
-      "updatedAt": "2027-01-01T16:44:13.231Z"
+      "updatedAt": "2027-01-01T17:09:50.816Z"
     },
     "217331": {
       "id": "AN-000040",
@@ -4511,7 +4517,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T15:30:55.398Z",
-      "updatedAt": "2027-01-01T16:44:14.995Z"
+      "updatedAt": "2027-01-01T17:09:52.948Z"
     },
     "217434": {
       "id": "AN-000027",
@@ -4541,7 +4547,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:58:17.333Z",
-      "updatedAt": "2027-01-01T16:44:16.917Z"
+      "updatedAt": "2027-01-01T17:09:54.976Z"
     },
     "219282": {
       "id": "AN-000041",
@@ -4571,7 +4577,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T15:30:59.589Z",
-      "updatedAt": "2027-01-01T16:44:18.928Z"
+      "updatedAt": "2027-01-01T17:09:57.584Z"
     },
     "219714": {
       "id": "AN-000008",
@@ -4601,7 +4607,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-03T14:56:25.089Z",
-      "updatedAt": "2027-01-01T16:44:21.077Z"
+      "updatedAt": "2027-01-01T17:09:59.641Z"
     },
     "219904": {
       "id": "AN-000042",
@@ -5051,7 +5057,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T16:06:02.953Z",
-      "updatedAt": "2027-01-01T16:42:53.215Z"
+      "updatedAt": "2027-01-01T17:08:21.847Z"
     },
     "21488": {
       "id": "AN-000173",
@@ -5111,7 +5117,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T16:06:06.323Z",
-      "updatedAt": "2027-01-01T16:42:55.018Z"
+      "updatedAt": "2027-01-01T17:08:23.943Z"
     },
     "100130": {
       "id": "AN-000175",
@@ -5141,7 +5147,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T16:06:08.112Z",
-      "updatedAt": "2027-01-01T16:42:56.987Z"
+      "updatedAt": "2027-01-01T17:08:25.739Z"
     },
     "109343": {
       "id": "AN-000176",
@@ -5171,7 +5177,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T16:06:10.412Z",
-      "updatedAt": "2027-01-01T16:42:58.832Z"
+      "updatedAt": "2027-01-01T17:08:27.290Z"
     },
     "110275": {
       "id": "AN-000177",
@@ -5201,7 +5207,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T16:06:12.279Z",
-      "updatedAt": "2027-01-01T16:43:00.603Z"
+      "updatedAt": "2027-01-01T17:08:28.691Z"
     },
     "110356": {
       "id": "AN-000178",
@@ -5231,7 +5237,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T16:06:14.511Z",
-      "updatedAt": "2027-01-01T16:43:02.666Z"
+      "updatedAt": "2027-01-01T17:08:31.294Z"
     },
     "207328": {
       "id": "AN-000179",
@@ -5261,7 +5267,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2027-01-01T16:44:23.022Z",
-      "updatedAt": "2027-01-01T16:44:23.022Z"
+      "updatedAt": "2027-01-01T17:09:34.798Z"
     },
     "110900": {
       "id": "AN-000180",
@@ -5351,7 +5357,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2027-01-01T16:44:28.531Z",
-      "updatedAt": "2027-01-01T16:44:28.531Z"
+      "updatedAt": "2027-01-01T17:08:33.633Z"
     },
     "112932": {
       "id": "AN-000183",
@@ -5501,7 +5507,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2027-01-01T16:44:37.588Z",
-      "updatedAt": "2027-01-01T16:44:37.588Z"
+      "updatedAt": "2027-01-01T17:08:35.980Z"
     },
     "115801": {
       "id": "AN-000188",
@@ -5531,7 +5537,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2027-01-01T16:44:39.031Z",
-      "updatedAt": "2027-01-01T16:44:39.031Z"
+      "updatedAt": "2027-01-01T17:08:38.355Z"
     },
     "115802": {
       "id": "AN-000189",
@@ -5651,7 +5657,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2027-01-01T16:44:45.762Z",
-      "updatedAt": "2027-01-01T16:44:45.762Z"
+      "updatedAt": "2027-01-01T17:08:40.047Z"
     },
     "120134": {
       "id": "AN-000193",
@@ -5771,7 +5777,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2027-01-01T16:44:52.508Z",
-      "updatedAt": "2027-01-01T16:44:52.508Z"
+      "updatedAt": "2027-01-01T17:08:42.185Z"
     },
     "121216": {
       "id": "AN-000197",
@@ -5831,7 +5837,427 @@
       "featured": false,
       "active": true,
       "createdAt": "2027-01-01T16:44:55.825Z",
-      "updatedAt": "2027-01-01T16:44:55.825Z"
+      "updatedAt": "2027-01-01T17:08:43.708Z"
+    },
+    "121998": {
+      "id": "AN-000199",
+      "title": "Long Xin Shaonü",
+      "japaneseTitle": "龙心少女",
+      "alternativeTitle": "Long Xin Shaonü",
+      "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx121998-LTgfL3XonOr6.png",
+      "banner": "",
+      "releaseDate": "TBA",
+      "releaseMonth": "TBA",
+      "releaseYear": "TBA",
+      "releaseSeason": "TBA",
+      "format": "ONA",
+      "genres": "Action, Fantasy",
+      "studio": "Studio Tumble",
+      "source": "Original",
+      "episodes": "TBA",
+      "duration": "TBA",
+      "ageRating": "TBA",
+      "status": "Upcoming",
+      "animeDexUrl": "",
+      "officialUrl": "",
+      "trailerUrl": "https://www.youtube.com/watch?v=6rskhJC0xWU",
+      "malUrl": "",
+      "anilistUrl": "https://anilist.co/anime/121998",
+      "displayOrder": 0,
+      "featured": false,
+      "active": true,
+      "createdAt": "2027-01-01T17:10:01.460Z",
+      "updatedAt": "2027-01-01T17:10:01.460Z"
+    },
+    "122034": {
+      "id": "AN-000200",
+      "title": "Yun Shen Ji",
+      "japaneseTitle": "陨神记",
+      "alternativeTitle": "Yun Shen Ji",
+      "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx122034-YmmUTE2A7lRw.jpg",
+      "banner": "",
+      "releaseDate": "TBA",
+      "releaseMonth": "TBA",
+      "releaseYear": "TBA",
+      "releaseSeason": "TBA",
+      "format": "ONA",
+      "genres": "Adventure",
+      "studio": "Original Force",
+      "source": "Other",
+      "episodes": "TBA",
+      "duration": "TBA",
+      "ageRating": "TBA",
+      "status": "Upcoming",
+      "animeDexUrl": "",
+      "officialUrl": "",
+      "trailerUrl": "https://www.youtube.com/watch?v=vbLTEWxt17I",
+      "malUrl": "",
+      "anilistUrl": "https://anilist.co/anime/122034",
+      "displayOrder": 0,
+      "featured": false,
+      "active": true,
+      "createdAt": "2027-01-01T17:10:03.093Z",
+      "updatedAt": "2027-01-01T17:10:03.093Z"
+    },
+    "122331": {
+      "id": "AN-000201",
+      "title": "Quanhuang: Juexing",
+      "japaneseTitle": "拳皇·觉醒",
+      "alternativeTitle": "Quanhuang: Juexing",
+      "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx122331-PGBSTqugUVtd.png",
+      "banner": "",
+      "releaseDate": "TBA",
+      "releaseMonth": "TBA",
+      "releaseYear": "TBA",
+      "releaseSeason": "TBA",
+      "format": "Movie",
+      "genres": "Action, Adventure, Drama",
+      "studio": "Original Force",
+      "source": "Video Game",
+      "episodes": "1",
+      "duration": "TBA",
+      "ageRating": "TBA",
+      "status": "Upcoming",
+      "animeDexUrl": "",
+      "officialUrl": "",
+      "trailerUrl": "https://www.youtube.com/watch?v=TU0mcq6Z7xs",
+      "malUrl": "",
+      "anilistUrl": "https://anilist.co/anime/122331",
+      "displayOrder": 0,
+      "featured": false,
+      "active": true,
+      "createdAt": "2027-01-01T17:10:04.711Z",
+      "updatedAt": "2027-01-01T17:10:04.711Z"
+    },
+    "122512": {
+      "id": "AN-000202",
+      "title": "Xiaofang Yingxiong",
+      "japaneseTitle": "消防英雄",
+      "alternativeTitle": "Xiaofang Yingxiong",
+      "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx122512-JFH3cMQ9rQaN.png",
+      "banner": "",
+      "releaseDate": "TBA",
+      "releaseMonth": "TBA",
+      "releaseYear": "TBA",
+      "releaseSeason": "TBA",
+      "format": "ONA",
+      "genres": "Action",
+      "studio": "TBA",
+      "source": "TBA",
+      "episodes": "TBA",
+      "duration": "TBA",
+      "ageRating": "TBA",
+      "status": "Upcoming",
+      "animeDexUrl": "",
+      "officialUrl": "",
+      "trailerUrl": "",
+      "malUrl": "",
+      "anilistUrl": "https://anilist.co/anime/122512",
+      "displayOrder": 0,
+      "featured": false,
+      "active": true,
+      "createdAt": "2027-01-01T17:10:07.263Z",
+      "updatedAt": "2027-01-01T17:10:07.263Z"
+    },
+    "122513": {
+      "id": "AN-000203",
+      "title": "AWM Jixian Juji",
+      "japaneseTitle": "AWM极限狙击",
+      "alternativeTitle": "AWM Jixian Juji",
+      "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx122513-vtojNd5W7EIE.jpg",
+      "banner": "",
+      "releaseDate": "TBA",
+      "releaseMonth": "TBA",
+      "releaseYear": "TBA",
+      "releaseSeason": "TBA",
+      "format": "ONA",
+      "genres": "Action, Romance",
+      "studio": "B.CMAY PICTURES",
+      "source": "Other",
+      "episodes": "TBA",
+      "duration": "TBA",
+      "ageRating": "TBA",
+      "status": "Upcoming",
+      "animeDexUrl": "",
+      "officialUrl": "",
+      "trailerUrl": "",
+      "malUrl": "https://myanimelist.net/anime/49567",
+      "anilistUrl": "https://anilist.co/anime/122513",
+      "displayOrder": 0,
+      "featured": false,
+      "active": true,
+      "createdAt": "2027-01-01T17:10:08.635Z",
+      "updatedAt": "2027-01-01T17:10:08.635Z"
+    },
+    "122514": {
+      "id": "AN-000204",
+      "title": "Hui Jing Shaonü",
+      "japaneseTitle": "绘境少女",
+      "alternativeTitle": "Hui Jing Shaonü",
+      "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx122514-0HjiYt15junF.png",
+      "banner": "",
+      "releaseDate": "TBA",
+      "releaseMonth": "TBA",
+      "releaseYear": "TBA",
+      "releaseSeason": "TBA",
+      "format": "ONA",
+      "genres": "Action",
+      "studio": "TBA",
+      "source": "TBA",
+      "episodes": "TBA",
+      "duration": "TBA",
+      "ageRating": "TBA",
+      "status": "Upcoming",
+      "animeDexUrl": "",
+      "officialUrl": "",
+      "trailerUrl": "",
+      "malUrl": "",
+      "anilistUrl": "https://anilist.co/anime/122514",
+      "displayOrder": 0,
+      "featured": false,
+      "active": true,
+      "createdAt": "2027-01-01T17:10:10.141Z",
+      "updatedAt": "2027-01-01T17:10:10.141Z"
+    },
+    "122517": {
+      "id": "AN-000205",
+      "title": "Zhong Yue Zhan Ji",
+      "japaneseTitle": "终钥战纪",
+      "alternativeTitle": "Zhong Yue Zhan Ji",
+      "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx122517-wSKbIAhiTXbt.png",
+      "banner": "",
+      "releaseDate": "TBA",
+      "releaseMonth": "TBA",
+      "releaseYear": "TBA",
+      "releaseSeason": "TBA",
+      "format": "ONA",
+      "genres": "Sci-Fi",
+      "studio": "Coastline Animation Studio",
+      "source": "Original",
+      "episodes": "TBA",
+      "duration": "TBA",
+      "ageRating": "TBA",
+      "status": "Upcoming",
+      "animeDexUrl": "",
+      "officialUrl": "",
+      "trailerUrl": "",
+      "malUrl": "",
+      "anilistUrl": "https://anilist.co/anime/122517",
+      "displayOrder": 0,
+      "featured": false,
+      "active": true,
+      "createdAt": "2027-01-01T17:10:12.533Z",
+      "updatedAt": "2027-01-01T17:10:12.533Z"
+    },
+    "122518": {
+      "id": "AN-000206",
+      "title": "Xingji Jianhu",
+      "japaneseTitle": "星际江湖",
+      "alternativeTitle": "Xingji Jianhu",
+      "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx122518-NPVZx6MSyqRo.png",
+      "banner": "",
+      "releaseDate": "TBA",
+      "releaseMonth": "TBA",
+      "releaseYear": "TBA",
+      "releaseSeason": "TBA",
+      "format": "ONA",
+      "genres": "Sci-Fi",
+      "studio": "TBA",
+      "source": "Other",
+      "episodes": "TBA",
+      "duration": "TBA",
+      "ageRating": "TBA",
+      "status": "Upcoming",
+      "animeDexUrl": "",
+      "officialUrl": "",
+      "trailerUrl": "",
+      "malUrl": "",
+      "anilistUrl": "https://anilist.co/anime/122518",
+      "displayOrder": 0,
+      "featured": false,
+      "active": true,
+      "createdAt": "2027-01-01T17:10:14.386Z",
+      "updatedAt": "2027-01-01T17:10:14.386Z"
+    },
+    "122523": {
+      "id": "AN-000207",
+      "title": "Xia Ming Kezhan",
+      "japaneseTitle": "侠鸣客栈",
+      "alternativeTitle": "Xia Ming Kezhan",
+      "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx122523-TMbkVP3JQqLV.png",
+      "banner": "",
+      "releaseDate": "TBA",
+      "releaseMonth": "TBA",
+      "releaseYear": "TBA",
+      "releaseSeason": "TBA",
+      "format": "ONA",
+      "genres": "Comedy",
+      "studio": "Realwood Studios",
+      "source": "Original",
+      "episodes": "TBA",
+      "duration": "TBA",
+      "ageRating": "TBA",
+      "status": "Upcoming",
+      "animeDexUrl": "",
+      "officialUrl": "",
+      "trailerUrl": "",
+      "malUrl": "",
+      "anilistUrl": "https://anilist.co/anime/122523",
+      "displayOrder": 0,
+      "featured": false,
+      "active": true,
+      "createdAt": "2027-01-01T17:10:16.899Z",
+      "updatedAt": "2027-01-01T17:10:16.899Z"
+    },
+    "122524": {
+      "id": "AN-000208",
+      "title": "Xing Yuan Zhi Jing",
+      "japaneseTitle": "星渊之境",
+      "alternativeTitle": "Xing Yuan Zhi Jing",
+      "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx122524-zKZ1sV22QeSs.jpg",
+      "banner": "",
+      "releaseDate": "TBA",
+      "releaseMonth": "TBA",
+      "releaseYear": "TBA",
+      "releaseSeason": "TBA",
+      "format": "ONA",
+      "genres": "Action, Sci-Fi",
+      "studio": "Transcendence Picture",
+      "source": "Original",
+      "episodes": "TBA",
+      "duration": "TBA",
+      "ageRating": "TBA",
+      "status": "Upcoming",
+      "animeDexUrl": "",
+      "officialUrl": "",
+      "trailerUrl": "",
+      "malUrl": "",
+      "anilistUrl": "https://anilist.co/anime/122524",
+      "displayOrder": 0,
+      "featured": false,
+      "active": true,
+      "createdAt": "2027-01-01T17:10:18.212Z",
+      "updatedAt": "2027-01-01T17:10:18.212Z"
+    },
+    "122525": {
+      "id": "AN-000209",
+      "title": "Mo Ji Bianxing",
+      "japaneseTitle": "魔姬变形",
+      "alternativeTitle": "Mo Ji Bianxing",
+      "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx122525-4hws3NySQ2rz.png",
+      "banner": "",
+      "releaseDate": "TBA",
+      "releaseMonth": "TBA",
+      "releaseYear": "TBA",
+      "releaseSeason": "TBA",
+      "format": "ONA",
+      "genres": "Action",
+      "studio": "Big Firebird Cultural Media",
+      "source": "Original",
+      "episodes": "TBA",
+      "duration": "TBA",
+      "ageRating": "TBA",
+      "status": "Upcoming",
+      "animeDexUrl": "",
+      "officialUrl": "",
+      "trailerUrl": "",
+      "malUrl": "",
+      "anilistUrl": "https://anilist.co/anime/122525",
+      "displayOrder": 0,
+      "featured": false,
+      "active": true,
+      "createdAt": "2027-01-01T17:10:19.969Z",
+      "updatedAt": "2027-01-01T17:10:19.969Z"
+    },
+    "122529": {
+      "id": "AN-000210",
+      "title": "Dian Dao",
+      "japaneseTitle": "点道",
+      "alternativeTitle": "Dian Dao",
+      "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx122529-0OxYx9WLyZ1V.png",
+      "banner": "",
+      "releaseDate": "TBA",
+      "releaseMonth": "TBA",
+      "releaseYear": "TBA",
+      "releaseSeason": "TBA",
+      "format": "ONA",
+      "genres": "TBA",
+      "studio": "TBA",
+      "source": "Original",
+      "episodes": "TBA",
+      "duration": "TBA",
+      "ageRating": "TBA",
+      "status": "Upcoming",
+      "animeDexUrl": "",
+      "officialUrl": "",
+      "trailerUrl": "",
+      "malUrl": "",
+      "anilistUrl": "https://anilist.co/anime/122529",
+      "displayOrder": 0,
+      "featured": false,
+      "active": true,
+      "createdAt": "2027-01-01T17:10:21.284Z",
+      "updatedAt": "2027-01-01T17:10:21.284Z"
+    },
+    "122571": {
+      "id": "AN-000211",
+      "title": "Daihao: Chise",
+      "japaneseTitle": "代号:赤色",
+      "alternativeTitle": "Daihao: Chise",
+      "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx122571-uOr89rvLHnTT.png",
+      "banner": "",
+      "releaseDate": "TBA",
+      "releaseMonth": "TBA",
+      "releaseYear": "TBA",
+      "releaseSeason": "TBA",
+      "format": "ONA",
+      "genres": "Sci-Fi",
+      "studio": "Maten Animation",
+      "source": "Original",
+      "episodes": "TBA",
+      "duration": "TBA",
+      "ageRating": "TBA",
+      "status": "Upcoming",
+      "animeDexUrl": "",
+      "officialUrl": "",
+      "trailerUrl": "",
+      "malUrl": "",
+      "anilistUrl": "https://anilist.co/anime/122571",
+      "displayOrder": 0,
+      "featured": false,
+      "active": true,
+      "createdAt": "2027-01-01T17:10:22.684Z",
+      "updatedAt": "2027-01-01T17:10:22.684Z"
+    },
+    "122572": {
+      "id": "AN-000212",
+      "title": "Buou Jingling",
+      "japaneseTitle": "布偶精灵",
+      "alternativeTitle": "Buou Jingling",
+      "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx122572-2q6g9HTomvR9.jpg",
+      "banner": "",
+      "releaseDate": "TBA",
+      "releaseMonth": "TBA",
+      "releaseYear": "TBA",
+      "releaseSeason": "TBA",
+      "format": "ONA",
+      "genres": "Action, Fantasy, Mahou Shoujo",
+      "studio": "iDRAGONS Creative Studio",
+      "source": "Original",
+      "episodes": "TBA",
+      "duration": "TBA",
+      "ageRating": "TBA",
+      "status": "Upcoming",
+      "animeDexUrl": "",
+      "officialUrl": "",
+      "trailerUrl": "https://www.youtube.com/watch?v=5v_P3gzgGPo",
+      "malUrl": "",
+      "anilistUrl": "https://anilist.co/anime/122572",
+      "displayOrder": 0,
+      "featured": false,
+      "active": true,
+      "createdAt": "2027-01-01T17:10:24.014Z",
+      "updatedAt": "2027-01-01T17:10:24.014Z"
     }
   },
   "thumbnail_urls": {
@@ -5854,9 +6280,11 @@
     "6:layout-v2": "https://res.cloudinary.com/e7p03iqt/image/upload/v1798727125/qohxkcjfllyfsqzf634j.jpg",
     "89:layout-v2": "https://res.cloudinary.com/e7p03iqt/image/upload/v1798733175/opnwtjthbtsgteyxyusb.jpg",
     "104327:layout-v2": "https://res.cloudinary.com/e7p03iqt/image/upload/v1798822057/rszeur5vx5oucclcu0zb.jpg",
-    "15:layout-v2": "https://res.cloudinary.com/e7p03iqt/image/upload/v1798822292/j8tybw8pzj7aqvoplq5t.jpg"
+    "15:layout-v2": "https://res.cloudinary.com/e7p03iqt/image/upload/v1798822292/j8tybw8pzj7aqvoplq5t.jpg",
+    "217008:layout-v2": "https://res.cloudinary.com/e7p03iqt/image/upload/v1798823809/b0nwgyabiw0khowx37vy.jpg"
   },
   "enriched_draft_versions": {
-    "1473758913399381744": "season-overview-reviews-v1"
+    "1473758913399381744": "season-overview-reviews-v1",
+    "9176543924006903581": "season-overview-reviews-v1"
   }
 }
