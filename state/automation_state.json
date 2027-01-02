@@ -173,7 +173,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T16:03:08.735Z",
-      "updatedAt": "2027-01-02T06:01:05.594Z"
+      "updatedAt": "2027-01-02T13:36:13.870Z"
     },
     "204579": {
       "id": "AN-000054",
@@ -203,7 +203,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T16:03:33.293Z",
-      "updatedAt": "2027-01-02T06:01:12.129Z"
+      "updatedAt": "2027-01-02T13:36:21.968Z"
     },
     "171952": {
       "id": "AN-000012",
@@ -233,7 +233,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-15T15:59:38.327Z",
-      "updatedAt": "2027-01-02T06:00:35.846Z"
+      "updatedAt": "2027-01-02T13:35:37.159Z"
     },
     "186712": {
       "id": "AN-000019",
@@ -413,7 +413,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-30T16:39:28.990Z",
-      "updatedAt": "2027-01-02T05:59:30.258Z"
+      "updatedAt": "2027-01-02T13:34:30.180Z"
     },
     "11501": {
       "id": "AN-000064",
@@ -533,7 +533,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-30T16:39:37.355Z",
-      "updatedAt": "2027-01-02T05:59:32.392Z"
+      "updatedAt": "2027-01-02T13:34:32.627Z"
     },
     "21456": {
       "id": "AN-000068",
@@ -653,7 +653,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-30T16:39:43.958Z",
-      "updatedAt": "2027-01-02T05:59:33.863Z"
+      "updatedAt": "2027-01-02T13:34:34.429Z"
     },
     "100050": {
       "id": "AN-000072",
@@ -713,7 +713,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-30T16:39:48.118Z",
-      "updatedAt": "2027-01-02T05:59:35.628Z"
+      "updatedAt": "2027-01-02T13:34:36.642Z"
     },
     "101635": {
       "id": "AN-000074",
@@ -773,7 +773,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-30T16:39:51.203Z",
-      "updatedAt": "2027-01-02T05:59:37.053Z"
+      "updatedAt": "2027-01-02T13:34:38.717Z"
     },
     "102674": {
       "id": "AN-000076",
@@ -923,7 +923,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-30T23:34:30.319Z",
-      "updatedAt": "2027-01-02T05:59:39.495Z"
+      "updatedAt": "2027-01-02T13:34:40.495Z"
     },
     "110206": {
       "id": "AN-000081",
@@ -1043,7 +1043,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-30T23:34:39.610Z",
-      "updatedAt": "2027-01-02T05:59:41.515Z"
+      "updatedAt": "2027-01-02T13:34:42.197Z"
     },
     "120815": {
       "id": "AN-000085",
@@ -1163,7 +1163,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-30T23:34:47.493Z",
-      "updatedAt": "2027-01-02T05:59:43.616Z"
+      "updatedAt": "2027-01-02T13:34:43.928Z"
     },
     "137746": {
       "id": "AN-000089",
@@ -1313,7 +1313,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-30T23:34:56.623Z",
-      "updatedAt": "2027-01-02T05:59:45.062Z"
+      "updatedAt": "2027-01-02T13:34:45.982Z"
     },
     "154765": {
       "id": "AN-000094",
@@ -1523,7 +1523,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T06:09:19.526Z",
-      "updatedAt": "2027-01-02T05:59:46.253Z"
+      "updatedAt": "2027-01-02T13:34:47.926Z"
     },
     "163790": {
       "id": "AN-000101",
@@ -1613,7 +1613,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T06:09:24.683Z",
-      "updatedAt": "2027-01-02T05:59:49.304Z"
+      "updatedAt": "2027-01-02T13:34:49.892Z"
     },
     "163795": {
       "id": "AN-000104",
@@ -1823,7 +1823,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T06:09:35.775Z",
-      "updatedAt": "2027-01-02T05:59:51.538Z"
+      "updatedAt": "2027-01-02T13:34:51.741Z"
     },
     "185120": {
       "id": "AN-000111",
@@ -1913,7 +1913,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T06:09:41.736Z",
-      "updatedAt": "2027-01-02T05:59:53.618Z"
+      "updatedAt": "2027-01-02T13:34:53.610Z"
     },
     "188005": {
       "id": "AN-000114",
@@ -2063,7 +2063,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T06:09:52.557Z",
-      "updatedAt": "2027-01-02T05:59:55.793Z"
+      "updatedAt": "2027-01-02T13:34:55.215Z"
     },
     "199435": {
       "id": "AN-000119",
@@ -2303,7 +2303,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T14:24:59.742Z",
-      "updatedAt": "2027-01-02T05:59:57.861Z"
+      "updatedAt": "2027-01-02T13:34:56.941Z"
     },
     "204585": {
       "id": "AN-000127",
@@ -2333,7 +2333,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T14:25:01.946Z",
-      "updatedAt": "2027-01-02T05:59:59.554Z"
+      "updatedAt": "2027-01-02T13:34:59.444Z"
     },
     "206143": {
       "id": "AN-000128",
@@ -2603,7 +2603,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T14:25:19.937Z",
-      "updatedAt": "2027-01-02T06:00:02.193Z"
+      "updatedAt": "2027-01-02T13:35:01.756Z"
     },
     "212507": {
       "id": "AN-000137",
@@ -2723,14 +2723,14 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T20:57:01.964Z",
-      "updatedAt": "2027-01-02T06:00:30.853Z"
+      "updatedAt": "2027-01-02T13:35:30.978Z"
     },
     "169579": {
       "id": "AN-000026",
       "title": "The World's Finest Assassin Gets Reincarnated in Another World as an Aristocrat Season 2",
       "japaneseTitle": "世界最高の暗殺者、異世界貴族に転生する 2ndシーズン",
       "alternativeTitle": "Sekai Saikou no Ansatsusha, Isekai Kizoku ni Tensei suru 2nd Season",
-      "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx169579-KxMH0iq7jlPr.png",
+      "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx169579-6g7ZESYTplkG.jpg",
       "banner": "https://img.youtube.com/vi/DAXn92SSHIo/maxresdefault.jpg",
       "releaseDate": "2027-01-13",
       "releaseMonth": "January",
@@ -2753,7 +2753,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:58:13.525Z",
-      "updatedAt": "2027-01-02T06:00:32.697Z"
+      "updatedAt": "2027-01-02T13:35:32.999Z"
     },
     "171630": {
       "id": "AN-000025",
@@ -2783,7 +2783,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:58:09.368Z",
-      "updatedAt": "2027-01-02T06:00:34.460Z"
+      "updatedAt": "2027-01-02T13:35:34.860Z"
     },
     "174871": {
       "id": "AN-000037",
@@ -2813,7 +2813,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T15:30:42.530Z",
-      "updatedAt": "2027-01-02T06:00:37.154Z"
+      "updatedAt": "2027-01-02T13:35:38.893Z"
     },
     "178031": {
       "id": "AN-000018",
@@ -2843,7 +2843,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:39:56.432Z",
-      "updatedAt": "2027-01-02T06:00:41.318Z"
+      "updatedAt": "2027-01-02T13:35:42.510Z"
     },
     "178467": {
       "id": "AN-000029",
@@ -2933,7 +2933,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-10-13T16:55:38.777Z",
-      "updatedAt": "2027-01-02T06:00:42.579Z"
+      "updatedAt": "2027-01-02T13:35:44.096Z"
     },
     "181641": {
       "id": "AN-000016",
@@ -2963,7 +2963,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:39:48.507Z",
-      "updatedAt": "2027-01-02T06:00:44.229Z"
+      "updatedAt": "2027-01-02T13:35:46.553Z"
     },
     "181951": {
       "id": "AN-000044",
@@ -2993,7 +2993,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T15:31:12.604Z",
-      "updatedAt": "2027-01-02T06:00:45.884Z"
+      "updatedAt": "2027-01-02T13:35:48.568Z"
     },
     "185543": {
       "id": "AN-000053",
@@ -3023,7 +3023,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T16:03:29.422Z",
-      "updatedAt": "2027-01-02T06:00:47.319Z"
+      "updatedAt": "2027-01-02T13:35:50.530Z"
     },
     "185657": {
       "id": "AN-000038",
@@ -3053,7 +3053,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T15:30:46.733Z",
-      "updatedAt": "2027-01-02T06:00:48.829Z"
+      "updatedAt": "2027-01-02T13:35:52.230Z"
     },
     "186822": {
       "id": "AN-000020",
@@ -3083,7 +3083,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:40:04.577Z",
-      "updatedAt": "2027-01-02T06:00:50.391Z"
+      "updatedAt": "2027-01-02T13:35:54.011Z"
     },
     "187924": {
       "id": "AN-000034",
@@ -3113,7 +3113,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:58:45.076Z",
-      "updatedAt": "2027-01-02T06:00:52.568Z"
+      "updatedAt": "2027-01-02T13:35:57.207Z"
     },
     "189323": {
       "id": "AN-000014",
@@ -3143,7 +3143,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-16T14:40:35.232Z",
-      "updatedAt": "2027-01-02T06:00:54.892Z"
+      "updatedAt": "2027-01-02T13:35:59.232Z"
     },
     "189796": {
       "id": "AN-000035",
@@ -3203,7 +3203,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:40:12.242Z",
-      "updatedAt": "2027-01-02T06:00:56.582Z"
+      "updatedAt": "2027-01-02T13:36:01.384Z"
     },
     "221861": {
       "id": "AN-000139",
@@ -3263,7 +3263,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T15:58:05.115Z",
-      "updatedAt": "2027-01-02T06:00:39.267Z"
+      "updatedAt": "2027-01-02T13:35:40.718Z"
     },
     "209670": {
       "id": "AN-000141",
@@ -3293,7 +3293,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T15:58:06.371Z",
-      "updatedAt": "2027-01-02T06:01:21.533Z"
+      "updatedAt": "2027-01-02T13:36:29.814Z"
     },
     "213422": {
       "id": "AN-000142",
@@ -3653,7 +3653,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T15:58:27.491Z",
-      "updatedAt": "2027-01-02T06:00:03.804Z"
+      "updatedAt": "2027-01-02T13:35:04.155Z"
     },
     "214874": {
       "id": "AN-000154",
@@ -3833,7 +3833,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-09-23T16:27:55.213Z",
-      "updatedAt": "2027-01-02T06:00:58.088Z"
+      "updatedAt": "2027-01-02T13:36:02.899Z"
     },
     "197620": {
       "id": "AN-000033",
@@ -3863,7 +3863,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:58:40.524Z",
-      "updatedAt": "2027-01-02T06:00:59.475Z"
+      "updatedAt": "2027-01-02T13:36:04.697Z"
     },
     "198966": {
       "id": "AN-000015",
@@ -3893,7 +3893,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:39:44.584Z",
-      "updatedAt": "2027-01-02T06:01:00.973Z"
+      "updatedAt": "2027-01-02T13:36:06.751Z"
     },
     "199185": {
       "id": "AN-000047",
@@ -3923,7 +3923,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T16:03:04.835Z",
-      "updatedAt": "2027-01-02T06:01:02.533Z"
+      "updatedAt": "2027-01-02T13:36:08.390Z"
     },
     "199342": {
       "id": "AN-000046",
@@ -4013,7 +4013,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T16:03:12.788Z",
-      "updatedAt": "2027-01-02T06:01:04.087Z"
+      "updatedAt": "2027-01-02T13:36:11.351Z"
     },
     "204363": {
       "id": "AN-000024",
@@ -4043,7 +4043,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:40:20.463Z",
-      "updatedAt": "2027-01-02T06:01:07.141Z"
+      "updatedAt": "2027-01-02T13:36:15.923Z"
     },
     "204429": {
       "id": "AN-000058",
@@ -4073,7 +4073,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-20T03:55:05.979Z",
-      "updatedAt": "2027-01-02T06:01:08.672Z"
+      "updatedAt": "2027-01-02T13:36:17.719Z"
     },
     "204436": {
       "id": "AN-000030",
@@ -4103,7 +4103,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:58:29.711Z",
-      "updatedAt": "2027-01-02T06:01:10.436Z"
+      "updatedAt": "2027-01-02T13:36:19.620Z"
     },
     "204747": {
       "id": "AN-000039",
@@ -4133,7 +4133,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T15:30:51.232Z",
-      "updatedAt": "2027-01-02T06:01:14.193Z"
+      "updatedAt": "2027-01-02T13:36:23.540Z"
     },
     "205081": {
       "id": "AN-000045",
@@ -4163,7 +4163,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T16:02:57.150Z",
-      "updatedAt": "2027-01-02T06:01:15.892Z"
+      "updatedAt": "2027-01-02T13:36:24.926Z"
     },
     "209247": {
       "id": "AN-000055",
@@ -4193,7 +4193,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T20:56:57.921Z",
-      "updatedAt": "2027-01-02T06:01:19.857Z"
+      "updatedAt": "2027-01-02T13:36:28.397Z"
     },
     "209827": {
       "id": "AN-000028",
@@ -4253,7 +4253,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:58:36.972Z",
-      "updatedAt": "2027-01-02T06:01:23.682Z"
+      "updatedAt": "2027-01-02T13:36:31.811Z"
     },
     "209939": {
       "id": "AN-000017",
@@ -4283,7 +4283,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:39:52.224Z",
-      "updatedAt": "2027-01-02T06:01:25.777Z"
+      "updatedAt": "2027-01-02T13:36:33.917Z"
     },
     "209963": {
       "id": "AN-000043",
@@ -4343,7 +4343,7 @@
       "featured": true,
       "active": true,
       "createdAt": "2026-12-08T12:17:26.604Z",
-      "updatedAt": "2027-01-02T06:01:27.725Z"
+      "updatedAt": "2027-01-02T13:36:35.735Z"
     },
     "211496": {
       "id": "AN-000023",
@@ -4373,7 +4373,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:40:16.462Z",
-      "updatedAt": "2027-01-02T06:01:29.869Z"
+      "updatedAt": "2027-01-02T13:36:37.854Z"
     },
     "213656": {
       "id": "AN-000036",
@@ -4463,7 +4463,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T16:03:16.978Z",
-      "updatedAt": "2027-01-02T06:01:31.540Z"
+      "updatedAt": "2027-01-02T13:36:39.904Z"
     },
     "213846": {
       "id": "AN-000011",
@@ -4493,7 +4493,7 @@
       "featured": true,
       "active": true,
       "createdAt": "2026-12-14T17:01:55.701Z",
-      "updatedAt": "2027-01-02T06:01:33.488Z"
+      "updatedAt": "2027-01-02T13:36:41.616Z"
     },
     "217331": {
       "id": "AN-000040",
@@ -4523,7 +4523,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T15:30:55.398Z",
-      "updatedAt": "2027-01-02T06:01:34.950Z"
+      "updatedAt": "2027-01-02T13:36:43.220Z"
     },
     "217434": {
       "id": "AN-000027",
@@ -4553,7 +4553,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T14:58:17.333Z",
-      "updatedAt": "2027-01-02T06:01:36.603Z"
+      "updatedAt": "2027-01-02T13:36:45.082Z"
     },
     "219282": {
       "id": "AN-000041",
@@ -4583,7 +4583,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-19T15:30:59.589Z",
-      "updatedAt": "2027-01-02T06:01:38.155Z"
+      "updatedAt": "2027-01-02T13:36:47.171Z"
     },
     "219714": {
       "id": "AN-000008",
@@ -4613,7 +4613,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-03T14:56:25.089Z",
-      "updatedAt": "2027-01-02T06:01:40.181Z"
+      "updatedAt": "2027-01-02T13:36:48.943Z"
     },
     "219904": {
       "id": "AN-000042",
@@ -5063,7 +5063,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T16:06:02.953Z",
-      "updatedAt": "2027-01-02T06:00:05.240Z"
+      "updatedAt": "2027-01-02T13:35:06.056Z"
     },
     "21488": {
       "id": "AN-000173",
@@ -5123,7 +5123,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T16:06:06.323Z",
-      "updatedAt": "2027-01-02T06:00:07.250Z"
+      "updatedAt": "2027-01-02T13:35:07.791Z"
     },
     "100130": {
       "id": "AN-000175",
@@ -5153,7 +5153,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T16:06:08.112Z",
-      "updatedAt": "2027-01-02T06:00:09.258Z"
+      "updatedAt": "2027-01-02T13:35:09.443Z"
     },
     "109343": {
       "id": "AN-000176",
@@ -5183,7 +5183,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T16:06:10.412Z",
-      "updatedAt": "2027-01-02T06:00:11.379Z"
+      "updatedAt": "2027-01-02T13:35:11.422Z"
     },
     "110275": {
       "id": "AN-000177",
@@ -5213,7 +5213,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T16:06:12.279Z",
-      "updatedAt": "2027-01-02T06:00:13.576Z"
+      "updatedAt": "2027-01-02T13:35:13.380Z"
     },
     "110356": {
       "id": "AN-000178",
@@ -5243,7 +5243,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2026-12-31T16:06:14.511Z",
-      "updatedAt": "2027-01-02T06:00:15.728Z"
+      "updatedAt": "2027-01-02T13:35:14.898Z"
     },
     "207328": {
       "id": "AN-000179",
@@ -5273,7 +5273,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2027-01-01T16:44:23.022Z",
-      "updatedAt": "2027-01-02T06:01:17.729Z"
+      "updatedAt": "2027-01-02T13:36:26.774Z"
     },
     "110900": {
       "id": "AN-000180",
@@ -5363,7 +5363,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2027-01-01T16:44:28.531Z",
-      "updatedAt": "2027-01-02T06:00:17.148Z"
+      "updatedAt": "2027-01-02T13:35:16.910Z"
     },
     "112932": {
       "id": "AN-000183",
@@ -5513,7 +5513,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2027-01-01T16:44:37.588Z",
-      "updatedAt": "2027-01-02T06:00:18.769Z"
+      "updatedAt": "2027-01-02T13:35:18.565Z"
     },
     "115801": {
       "id": "AN-000188",
@@ -5543,7 +5543,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2027-01-01T16:44:39.031Z",
-      "updatedAt": "2027-01-02T06:00:20.596Z"
+      "updatedAt": "2027-01-02T13:35:20.541Z"
     },
     "115802": {
       "id": "AN-000189",
@@ -5663,7 +5663,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2027-01-01T16:44:45.762Z",
-      "updatedAt": "2027-01-02T06:00:22.594Z"
+      "updatedAt": "2027-01-02T13:35:21.980Z"
     },
     "120134": {
       "id": "AN-000193",
@@ -5783,7 +5783,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2027-01-01T16:44:52.508Z",
-      "updatedAt": "2027-01-02T06:00:24.203Z"
+      "updatedAt": "2027-01-02T13:35:23.911Z"
     },
     "121216": {
       "id": "AN-000197",
@@ -5843,7 +5843,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2027-01-01T16:44:55.825Z",
-      "updatedAt": "2027-01-02T06:00:25.561Z"
+      "updatedAt": "2027-01-02T13:35:26.814Z"
     },
     "121998": {
       "id": "AN-000199",
@@ -5933,7 +5933,7 @@
       "featured": false,
       "active": true,
       "createdAt": "2027-01-01T17:10:04.711Z",
-      "updatedAt": "2027-01-02T06:00:27.610Z"
+      "updatedAt": "2027-01-02T13:35:28.974Z"
     },
     "122512": {
       "id": "AN-000202",
